@@ -1,32 +1,8 @@
-import Prague
-import Lean.Data.Json
-
-open Lean Prague
-
-def nibble (c : Char) : Except String Nat := do
-  if c.isDigit then return c.toNat - 48
-  if 'a' ≤ c.toLower && c.toLower ≤ 'f' then return c.toLower.toNat - 87
-  throw "expected hexadecimal digit"
-
-def entry (s : String) : Except String Entry := do
-  unless s.startsWith "0x" && s.length % 2 == 0 do throw "expected 0x-prefixed byte pairs"
-  let mut out := []
-  let mut hi := none
-  for c in s.drop 2 do
-    let d ← nibble c
-    match hi with
-    | none => hi := some d
-    | some n =>
-      out := (n * 16 + d).toUInt8 :: out
-      hi := none
-  return out.reverse
-
-def reason : Fault → String
-  | .empty => "EmptyExecutionRequest"
-  | .reversed => "OutOfOrderExecutionRequest"
-  | .duplicate => "DuplicatedExecutionRequestType"
+import Prague.Json
+open Lean Prague Prague.Cli
 
 def handle (j : Json) : Except String Json := do
+  if let .obj _ := j then return ← typed j
   if j == .null then
     return Json.mkObj [("valid", .bool false), ("code", toJson (-32602 : Int)),
       ("reason", toJson "NullExecutionRequests")]
