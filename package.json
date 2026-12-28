@@ -1,0 +1,17 @@
+{
+  "name": "lean-ethereum-requests",
+  "private": true,
+  "engines": {
+    "node": ">=22.14.0"
+  },
+  "devDependencies": {
+    "@ethereumjs/common": "10.2.0",
+    "@ethereumjs/evm": "10.2.0",
+    "@ethereumjs/util": "10.2.0",
+    "@lodestar/params": "2.1.1",
+    "@lodestar/types": "2.1.1"
+  },
+  "scripts": {
+    "test": "python3 tests/deposit_diff.py && node tests/lodestar_diff.mjs && node tests/evm_diff.mjs"
+  }
+}

@@ -26,3 +26,9 @@ jobs:
           python-version: "3.13"
       - run: scripts/check.sh
       - run: python3 tests/reth_diff.py
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
+        with:
+          node-version: "24"
+          package-manager-cache: false
+      - run: npm ci --ignore-scripts
+      - run: npm test

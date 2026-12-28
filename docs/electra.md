@@ -68,3 +68,46 @@ The model starts with decoded bytes and trusted emitter/caller metadata.
 It does not check receipts against a trie, validate individual signatures,
 execute consensus state transitions, decide admission fees or validate an
 entire block. The JSON adapter is tested outside the proof.
+
+## Reproduce independent checks
+
+From the repository root, after `lake build`, use Python 3.10+, Node 24, npm
+and HTTPS. The lockfile pins Lodestar 2.1.1 and EthereumJS EVM 10.2.0. No
+Ethereum RPC endpoint, accounts with funds, signing keys or wallet are needed.
+
+```sh
+npm ci --ignore-scripts
+npm test
+```
+
+* [Receipt tests](../tests/deposit_diff.py) run `parse_deposit_requests` and
+  `extract_deposit_data` from [execution-specs](https://github.com/ethereum/execution-specs/blob/a7c0f8f66608c9c4d0f0a77a03abfdb3754adb58/src/ethereum/forks/prague/requests.py).
+  The test takes the two functions and their constants verbatim from the
+  parsed Python source. Integer, byte, receipt and trie types are stand-ins.
+  All 714 batches agree, including one mutation at every byte of the 576-byte
+  event and 326 rejections.
+* [Lodestar comparison](../tests/lodestar_diff.mjs) uses both directions of
+  [the Electra SSZ list codecs](https://www.npmjs.com/package/@lodestar/types/v/2.1.1).
+  It checks 307 payloads with 12,545 records, including a full 8192/16/2 block.
+  Address case is normalized only when comparing JSON. Deposit amounts in
+  this comparison stay in the exact JavaScript Number range. Withdrawal
+  amounts and deposit indices use bigint. The offline Python suite and
+  receipt tests cover deposit amounts beyond 2^53.
+* [EVM comparison](../tests/evm_diff.mjs) installs all three
+  [official Prague runtimes](https://github.com/ethereum/execution-specs/tree/a7c0f8f66608c9c4d0f0a77a03abfdb3754adb58/packages/testing/src/execution_testing/forks/forks/eips/prague/contracts)
+  in an in-memory Prague EVM with zeroed storage. It sends synthetic
+  `deposit` calldata with Lodestar-computed roots, reads the queue fees,
+  enqueues paid calls, and makes block-end system calls. The comparison
+  uses actual events, returned bytes, original input records, and the
+  queues across 13 simulated blocks. It covers 17 deposits, 105 accepted
+  queue calls and 18 malformed lengths. It assumes initialized empty queues,
+  skips caller balance checks and omits constructor and activation behavior.
+
+[Fixture loader](../tests/upstream.py) pins the execution-specs revision and
+checks SHA-256 before using downloaded or cached files. These are bounded
+interoperability tests. They add no EVM or external implementation axioms.
+
+Related work includes [EthLib request extraction](https://ethereum.github.io/EthLib/Execution/Blocks/Requests/)
+and [its deposit contract proofs](https://ethereum.github.io/EthLib/Engine/Proofs/DepositContract/).
+This repository focuses on the executable boundary between an Engine API list,
+three SSZ codecs and the concrete producers above.

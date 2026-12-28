@@ -47,3 +47,7 @@ and substitutes Vec and an error enum for its types. Error precedence is
 tested, not proved. Proofs start at decoded bytes. JSON, hex, cryptographic
 implementations, fork selection, header comparison and consensus state changes
 are outside the theorem boundary. The generic array interface allows unknown tags. A passing verdict cannot establish block validity.
+
+For the [independent Electra checks](docs/electra.md#reproduce-independent-checks),
+run `npm ci --ignore-scripts && npm test` with Node 24 after building. This uses
+Lodestar, the pinned execution-specs deposit parser and three local EVM runtimes.
