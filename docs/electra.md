@@ -95,6 +95,12 @@ for any other accepted input.
   and `payload_unique`. Every accepted list represents exactly one in-bounds
   payload. Decoding followed by encoding reproduces every byte. Encoding and
   decoding preserve every record and its position.
+* [Diagnostics](../Prague/Diagnostics.lean) proves `first_fault` for a
+  declarative witness consisting of a valid prefix, the offending group
+  and any suffix. Length is checked before tag order. `rpc_iff` and
+  `group_iff` distinguish envelope errors from the first undecodable group
+  of an otherwise valid envelope. `accepted_payload` connects the full
+  diagnostic path used by the CLI to the typed payload theorem.
 * [Producer](../Prague/Producer.lean) proves withdrawal endian conversion,
   consolidation key order, prefix and tail preservation across blocks, and
   block decodability under the deposit bound. `extract_layout` allows arbitrary
@@ -119,6 +125,44 @@ an entire block. Storage counters and queue indices are mathematical
 naturals. System calls must run once at every block end. The JSON adapter
 is tested outside the proof.
 
+## Compare one custom block or history
+
+After building and installing the Node dependencies, edit a copy of an
+example and use the [comparison command](../scripts/compare.mjs).
+
+```sh
+node scripts/compare.mjs examples/queues.json
+node scripts/compare.mjs examples/produce.json
+node scripts/compare.mjs examples/electra.json
+python3 tests/test_compare.py
+```
+
+The [reference harness](../tests/reference.mjs) selects the applicable
+upstream components. The first downloads require HTTPS. The raw array,
+`check` and `electra` modes require rustc for the Reth validator. The other
+three modes use Python and Node only, in addition to the Lean binary.
+
+| Input | Independent observation |
+| --- | --- |
+| Generic array | Reth result and error label. The index is the end of the shortest failing prefix. The host computes the diagnostic list after empty-group filtering. |
+| check, electra | Reth first, then Lodestar field widths and limits. Decode the present groups with SSZ for electra. |
+| encode | Serialize each typed list and omit empty groups. |
+| produce | Parse deposit logs with execution-specs. Interpret already admitted withdrawal and consolidation calldata, then encode the two capped lists. |
+| queues | Parse logs with execution-specs and run the two pinned queue runtimes in a fresh Prague VM. Preserve storage between calls. Reset transaction-specific storage and gas refund tracking. |
+
+For accepted typed groups the harness also decodes and re-encodes every
+byte. It reports `lodestar` for the original codecs and
+`chainsafe-deposit-bigint` when a full-width deposit amount requires the
+adapter below. The resulting input lists go through the execution-specs
+commitment function and are compared to the Python wrapper's digest.
+
+`match` describes equality of the projected results. `observed.valid`
+describes the actual verdict. Two agreeing rejections produce `match:true`
+and no commitment. A mismatch includes the Lean result for diagnosis.
+Commitments are always an array, one per successful block, or null for
+invalid or mismatched results. Exit codes are 0 for agreement, 1 for a
+difference, and 2 for input or adapter errors.
+
 ## Reproduce independent checks
 
 From the repository root, after `lake build`, use Python 3.10+, Node 24, npm
@@ -141,8 +185,13 @@ npm test
   It checks 307 payloads with 12,545 records, including a full 8192/16/2 block.
   Address case is normalized only when comparing JSON. Deposit amounts in
   this comparison stay in the exact JavaScript Number range. Withdrawal
-  amounts and deposit indices use bigint. The offline Python suite and
-  receipt tests cover deposit amounts beyond 2^53.
+  amounts and deposit indices use bigint.
+* A separate [ChainSafe SSZ adapter](../tests/helpers.mjs) preserves the
+  Lodestar container fields and replaces the deposit amount type with
+  `UintBigintType(8)` from [SSZ 1.9.4](https://www.npmjs.com/package/@chainsafe/ssz/v/1.9.4).
+  Both codecs agree on the 307 original blocks. The adapted codec and Lean
+  agree in both directions on 702 distinct amounts across the uint64
+  range, including 2^64−1. The Python and EELS checks cover wide values too.
 * [EVM comparison](../tests/evm_diff.mjs) installs all three
   [official Prague runtimes](https://github.com/ethereum/execution-specs/tree/a7c0f8f66608c9c4d0f0a77a03abfdb3754adb58/packages/testing/src/execution_testing/forks/forks/eips/prague/contracts)
   in an in-memory Prague EVM with zeroed storage. It sends synthetic

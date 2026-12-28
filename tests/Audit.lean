@@ -75,6 +75,15 @@ import Lean
 #print axioms Prague.Electra.Queue.service_lower_bound
 #print axioms Prague.Electra.Queue.no_starvation
 
+#print axioms Prague.scan_bounds
+#print axioms Prague.scan_head
+#print axioms Prague.scan_append
+#print axioms Prague.first_fault
+#print axioms Prague.Electra.diagnose_iff
+#print axioms Prague.Electra.rpc_iff
+#print axioms Prague.Electra.group_iff
+#print axioms Prague.Electra.accepted_payload
+
 -- Select declarations by their defining modules. This also checks private
 -- helpers and generated lemmas absent from the human-readable list above.
 open Lean in

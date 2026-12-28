@@ -21,3 +21,9 @@ example : Fee.Finished 0 1 := ⟨1,by decide,by decide⟩
 example : Fee.Finished 17 2 := ⟨4,by decide,by decide⟩
 example : Queue.update 2 0 16 = 14 := by decide
 example : Queue.update 1 0 2 = 1 := by decide
+
+-- An earlier malformed SSZ group cannot mask a later envelope failure.
+example : diagnose [[0,1], [0,2]] = some (.rpc 1 .duplicate) := by decide
+example : diagnose [[1,1], [0]] = some (.rpc 1 .empty) := by decide
+example : diagnose [[0,1], [1,2]] = some (.group 0) := by decide
+example : diagnose [] = none := by decide

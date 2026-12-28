@@ -1,3 +1,4 @@
+import Prague.Diagnostics
 import Prague.Queue
 import Lean.Data.Json
 
@@ -117,11 +118,11 @@ def produce (j : Json) : Except String Json := do
 def inspect (j : Json) (decodeRecords : Bool) : Except String Json := do
   if j == .null then return rejected "NullExecutionRequests" [("code", toJson (-32602 : Int))]
   let xs ← (← fromJson? (α := List String) j).mapM entry
-  if let some (i, e) := scan none 0 xs then
+  match diagnose xs with
+  | some (.rpc i e) =>
     return rejected (reason e) [("code", toJson (-32602 : Int)), ("index", toJson i)]
-  if !validate xs then
-    let i := xs.findIdx (fun e => !recordShape e)
-    return rejected "InvalidElectraGroup" [("index", toJson i)]
+  | some (.group i) => return rejected "InvalidElectraGroup" [("index", toJson i)]
+  | none => pure ()
   if !decodeRecords then return ok []
   let some p := decodePayload xs | throw "internal validator/decoder disagreement"
   return ok [("requests", payloadJson p)]

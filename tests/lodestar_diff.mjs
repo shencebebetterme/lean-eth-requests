@@ -46,3 +46,23 @@ for (const [i, requests] of payloads.entries()) {
   records += Object.values(requests).reduce((n, items) => n + items.length, 0);
 }
 console.log(`Lodestar and Lean agree both ways on ${payloads.length} payloads, ${records} records`);
+
+// Cross-check the adapted codec against every original payload, then make
+// the high bits of the deposit amount observable at each uint64 boundary.
+for (const [i,payload] of payloads.entries()) {
+  assert.deepEqual(serialize(payload,true),groups[i]);
+  assert.deepEqual(deserialize(groups[i],true),payload);
+}
+const amounts = new Set(edges);
+for (let i=0n; i<64n; i++) {
+  for (const delta of [-1n,0n,1n]) amounts.add((1n << i)+delta);
+}
+for (let i=0;i<512;i++) amounts.add(uint());
+const all = {deposits:[...amounts].map(amount=>({...deposit(),amount:String(amount)})),
+  withdrawals:[],consolidations:[]};
+const wire = serialize(all,true);
+const [bigEncoded,bigDecoded] = lean([{mode:"encode",requests:all},{mode:"electra",executionRequests:wire}]);
+assert.deepEqual(bigEncoded,{valid:true,executionRequests:wire});
+assert.deepEqual(bigDecoded,{valid:true,requests:all});
+assert.deepEqual(deserialize(wire,true),all);
+console.log(`ChainSafe bigint deposit adapter agrees with stock codecs on ${groups.length} blocks and Lean on ${amounts.size} distinct amounts`);

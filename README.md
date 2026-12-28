@@ -45,17 +45,22 @@ full-size groups and over-limit cases.
 | --- | --- |
 | [Prague, newPayloadV4 §3](https://github.com/ethereum/execution-apis/blob/074c220c6a19b89f5c75642c23a44e036c35a60c/src/engine/prague.md) | [check_iff](Prague/Validation.lean) proves that adjacent checks imply and are implied by global pairwise order and lengths. |
 | [EIP-7685 commitment](https://eips.ethereum.org/EIPS/eip-7685) | [ordered_producer, commitment_eq](Prague/Envelope.lean) prove that filtering ordered typed requests yields a valid API list, and that filtering valid lists preserves the commitment for any hash function. The byte codec round-trips. |
-| [Reth validator](https://github.com/paradigmxyz/reth/blob/53752e59747ca1fa7ccbb014d1fab8bc0917c7a2/crates/payload/primitives/src/lib.rs#L748-L771) | [scan_iff and agrees](Prague/Envelope.lean) connect a diagnostic scan to the Boolean checker. [Differential test](tests/reth_diff.py) checks acceptance and error names on 2,809 arrays, including upstream test shapes. |
+| [Reth validator](https://github.com/paradigmxyz/reth/blob/53752e59747ca1fa7ccbb014d1fab8bc0917c7a2/crates/payload/primitives/src/lib.rs#L748-L771) | [scan_iff and agrees](Prague/Envelope.lean) connect a diagnostic scan to the Boolean checker. [Differential test](tests/reth_diff.py) checks acceptance, error names and indices on 2,809 arrays, including upstream test shapes. |
 
 The Rust harness verifies the source digest, extracts only the function,
-and substitutes Vec and an error enum for its types. Error precedence is
-tested, not proved. Proofs start at decoded bytes. JSON, hex, cryptographic
+and substitutes Vec and an error enum for its types.
+[Diagnostics.lean](Prague/Diagnostics.lean) proves precedence and first-error
+location for the Lean scanner. The Rust comparison uses the shortest failing
+prefix to check that location. Proofs start at decoded bytes. JSON, hex, cryptographic
 implementations, fork selection, header comparison and consensus state changes
 are outside the theorem boundary. The generic array interface allows unknown tags. A passing verdict cannot establish block validity.
 
 For the [independent Electra checks](docs/electra.md#reproduce-independent-checks),
 run `npm ci --ignore-scripts && npm test` with Node 24 after building. This uses
 Lodestar, the pinned execution-specs deposit parser and three local EVM runtimes.
+Run `node scripts/compare.mjs examples/queues.json` to
+[replay your own blocks](docs/electra.md#compare-one-custom-block-or-history)
+and compare the resulting requests, commitments and queue state.
 
 ## Proof checks
 

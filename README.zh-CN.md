@@ -17,9 +17,11 @@ python3 tests/reth_diff.py
 直接传入 engine_newPayloadV4 的第四个参数。无文件参数时按行读 JSON。
 空数组合法，null 非法。程序正常给出判定时退出码为 0，解析错为 2。
 默认检查需要 Lean 4.35.0 和 Python 3.10+。差分测试另需 rustc 和网络，
-会核对固定版本的源码摘要，编译原始函数并比较 2,809 组输入的结果与错误名。
+会核对固定版本的源码摘要，编译原始函数并比较 2,809 组输入的结果、错误名和第一个失败位置。
 
 证明覆盖字节级编解码、相邻比较与全局有序等价、过滤和参数化承诺。
+[错误定位定理](Prague/Diagnostics.lean)把返回下标与合法前缀和第一个出错项联系起来。
+同一项优先报长度错误，整份列表的 RPC 错误优先于记录解码错误。
 JSON、十六进制解析、SHA-256 实现和 Reth 集成通过测试对照。
 
 ## Electra 主网的三类请求
@@ -69,8 +71,22 @@ Python 脚本对所有输入模式先做 Lean 校验，再输出区块承诺。
 官方执行规范的 714 批收据、Lodestar 的 307 份载荷，以及在本地 EVM 执行三个官方
 合约的 13 个模拟区块。另有 21 个费用模拟区块，对照了 111 次入队、
 80 次询价、174 次回退，以及系统调用前后的存储和出队结果。首次运行需要联网下载固定版本的源码和字节码，每次核对摘要。
-无需钱包或 RPC。Lodestar 的存款金额只测 JavaScript 安全整数范围，
-超出范围的金额用 Python 测试和官方收据解析器核对。
+无需钱包或 RPC。原版 Lodestar 的存款金额限于 JavaScript 安全整数。
+另一个适配器仅将该字段改为 ChainSafe 的 bigint 类型，已在全部 307 份载荷上
+交叉验证，并与 Lean 双向核对 702 个不同金额，包含 uint64 最大值。
+
+## 对照自定义区块
+
+```sh
+node scripts/compare.mjs examples/queues.json
+python3 tests/test_compare.py
+```
+
+[六种输入和输出字段](docs/electra.md#compare-one-custom-block-or-history)。
+复制示例后可替换日志和调用。数组、`check` 和 `electra` 对照需要 rustc。
+返回码 0 表示 Lean 和独立实现一致，1 表示差异，2 表示输入或工具失败。
+`observed.valid` 给出实际是否通过。无效输入或结果不一致时不输出承诺。
+`codecs` 逐块标明使用原版 Lodestar 还是单字段 bigint 适配器。
 
 ## 证明检查
 
