@@ -32,7 +32,12 @@ The Python wrapper refuses invalid arrays and uses hashlib for SHA-256.
 EIP-7002 and EIP-7251. Run `lake exe requests examples/produce.json` to build
 a block from deposit logs and admitted queue inputs. Use `examples/electra.json`
 to decode its bytes or `examples/encode.json` to encode typed records.
-The offline tests include full-size groups and over-limit cases.
+For raw calls with fees, run `lake exe requests examples/queues.json`.
+The example tracks admissions, reverts, backlog and per-block fees.
+`python3 scripts/commitment.py examples/queues.json` returns the three
+block commitments. The offline suite checks all 2,049 excess values in
+the [bounded fee model](docs/electra.md#simulate-fees-and-successive-system-calls),
+full-size groups and over-limit cases.
 
 ## Evidence
 

@@ -16,3 +16,8 @@ example : readLE [255,255,255,255,255,255,255,255] = 2^64 - 1 := by decide
 example : dequeue consolidationCap [1,2,3] = ([1,2],[3]) := by decide
 example (p : Payload) (h : p.Fits) : decodePayload p.wire = some p :=
   (decodePayload_iff ..).mpr ⟨h, rfl⟩
+
+example : Fee.Finished 0 1 := ⟨1,by decide,by decide⟩
+example : Fee.Finished 17 2 := ⟨4,by decide,by decide⟩
+example : Queue.update 2 0 16 = 14 := by decide
+example : Queue.update 1 0 2 = 1 := by decide

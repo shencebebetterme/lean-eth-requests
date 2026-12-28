@@ -49,6 +49,43 @@ decimal strings through `"18446744073709551615"` to preserve precision.
   `TooManyRequests`. Invalid JSON, missing fields, malformed hex, wrong typed
   field widths and noncanonical integers are input errors (exit 2).
 
+## Simulate fees and successive system calls
+
+```sh
+lake exe requests examples/queues.json
+python3 scripts/commitment.py examples/queues.json
+```
+
+`queues` accepts the same ordered logs as `produce` in each row of `blocks`.
+Its queues begin empty. Provide `withdrawalExcess` and `consolidationExcess`
+as decimal strings. Use `null` for the initial inhibitor. All user calls
+revert while inhibited. The first system call then starts the queue with
+excess zero. The reserved system address is excluded from ordinary calls.
+
+Each row takes lists of `withdrawals` and `consolidations` with
+`source_address`, `data` and a decimal uint256 `value` in wei. Empty calldata
+with value zero queries the fee. Request calls require the correct length
+and at least the quoted amount. Reverts do not increment the counter.
+The example starts at withdrawal excess 17, where the fee is 2 wei. It
+shows a rejected 1-wei call and an accepted 2-wei call. In block two,
+three consolidations enter the queue and the third waits one more block.
+
+Output includes the fee, per-call results, admitted and emitted counts,
+queue size, next excess and exact `executionRequests` per block. The final
+`remaining` contains typed records. Both contracts use the integer
+`fake_exponential(1, excess, 17)` for a whole block. The next excess is
+`max(0, excess + admitted - target)`, with targets 2 and 1 respectively.
+The limits of 16 and 2 govern emission only. See the
+[withdrawal contract](https://eips.ethereum.org/EIPS/eip-7002) and
+[consolidation contract](https://eips.ethereum.org/EIPS/eip-7251).
+
+The CLI checks the **0–2048** fee profile before and after each block.
+Larger excess causes exit 2, outside the proof and distinct from an EIP
+rejection. Use `produce` for already admitted calls regardless of the fee.
+The Python wrapper validates its input with Lean before using hashlib.
+It returns one commitment per block for `queues` and a single commitment
+for any other accepted input.
+
 ## What the theorems cover
 
 * [Codec](../Prague/Codec.lean) constructs bijections between records and
@@ -63,11 +100,24 @@ decimal strings through `"18446744073709551615"` to preserve precision.
   block decodability under the deposit bound. `extract_layout` allows arbitrary
   padding. `collect_iff` relates the entire output to the filtered input,
   preserving order and duplicates.
+* [Fee](../Prague/Fee.lean) proves the integer recurrence monotone in excess.
+  For all excesses in the profile the current term reaches zero in at most
+  328 iterations, all arithmetic fits uint256, and further iterations do
+  not change the result. A kernel computation checks the upper endpoint.
+* [Queue](../Prague/Queue.lean) proves admission and query conditions,
+  `price_iff`, activation, excess updates and `history_fifo` across arbitrary
+  histories. `no_starvation` states that all initially waiting requests are
+  emitted in order once total block capacity covers them, even under new
+  arrivals. `payload_decodes` connects both queues to the typed wire codec.
+  `payload_commitment` in Electra proves the grouping of hash inputs for
+  any hash function.
 
 The model starts with decoded bytes and trusted emitter/caller metadata.
 It does not check receipts against a trie, validate individual signatures,
-execute consensus state transitions, decide admission fees or validate an
-entire block. The JSON adapter is tested outside the proof.
+execute consensus state transitions, check gas or balances, or validate
+an entire block. Storage counters and queue indices are mathematical
+naturals. System calls must run once at every block end. The JSON adapter
+is tested outside the proof.
 
 ## Reproduce independent checks
 
@@ -81,11 +131,11 @@ npm test
 ```
 
 * [Receipt tests](../tests/deposit_diff.py) run `parse_deposit_requests` and
-  `extract_deposit_data` from [execution-specs](https://github.com/ethereum/execution-specs/blob/a7c0f8f66608c9c4d0f0a77a03abfdb3754adb58/src/ethereum/forks/prague/requests.py).
-  The test takes the two functions and their constants verbatim from the
+  `extract_deposit_data` plus `compute_requests_hash` from [execution-specs](https://github.com/ethereum/execution-specs/blob/a7c0f8f66608c9c4d0f0a77a03abfdb3754adb58/src/ethereum/forks/prague/requests.py).
+  The test takes the three functions and their constants verbatim from the
   parsed Python source. Integer, byte, receipt and trie types are stand-ins.
   All 714 batches agree, including one mutation at every byte of the 576-byte
-  event and 326 rejections.
+  event and 326 rejections. Seven example commitments agree byte for byte.
 * [Lodestar comparison](../tests/lodestar_diff.mjs) uses both directions of
   [the Electra SSZ list codecs](https://www.npmjs.com/package/@lodestar/types/v/2.1.1).
   It checks 307 payloads with 12,545 records, including a full 8192/16/2 block.
@@ -100,8 +150,12 @@ npm test
   enqueues paid calls, and makes block-end system calls. The comparison
   uses actual events, returned bytes, original input records, and the
   queues across 13 simulated blocks. It covers 17 deposits, 105 accepted
-  queue calls and 18 malformed lengths. It assumes initialized empty queues,
-  skips caller balance checks and omits constructor and activation behavior.
+  queue calls and 18 malformed lengths.
+* The same harness runs five further histories with explicit initial storage
+  ranging from the inhibitor through live excess 2048. In 21 blocks it checks
+  111 admissions, 80 fee queries, 174 reverts, the admission counter before
+  and after the system call, excess, head/tail distance, emitted bytes and
+  unserved records. The VM skips balance checks. Constructors are omitted.
 
 [Fixture loader](../tests/upstream.py) pins the execution-specs revision and
 checks SHA-256 before using downloaded or cached files. These are bounded

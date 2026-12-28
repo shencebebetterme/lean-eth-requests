@@ -223,4 +223,13 @@ theorem payload_unique (p q : Payload) (hp : p.Fits) (hq : q.Fits) (he : p.wire 
   Option.some.inj (((decodePayload_iff ..).mpr ⟨hp, he⟩).symm.trans
     ((decodePayload_iff ..).mpr ⟨hq, rfl⟩))
 
+/-- Encoding an in-bounds payload commits to exactly its ordered nonempty groups. -/
+theorem payload_commitment (hash : Entry → Entry) (p : Payload) (hp : p.Fits) :
+    commitment hash p.wire = hash (p.groups.flatMap (fun g => hash g.wire)) := by
+  have hv := producer_valid p hp
+  rw [commitment_eq hash _ (Bool.and_eq_true _ _ |>.mp hv).1]
+  unfold Payload.wire
+  congr 1
+  induction p.groups <;> simp_all only [List.map_cons, List.flatMap_cons, List.map_nil, List.flatMap_nil]
+
 end Prague.Electra

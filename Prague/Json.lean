@@ -1,4 +1,4 @@
-import Prague.Producer
+import Prague.Queue
 import Lean.Data.Json
 
 namespace Prague.Cli
@@ -126,12 +126,65 @@ def inspect (j : Json) (decodeRecords : Bool) : Except String Json := do
   let some p := decodePayload xs | throw "internal validator/decoder disagreement"
   return ok [("requests", payloadJson p)]
 
+def decimal (j : Json) : Except String Nat := do
+  let s ← j.getStr?
+  unless s.length ≤ 78 do throw "expected decimal uint256 string"
+  let some x := s.toNat? | throw "expected decimal uint256 string"
+  unless x < 2^256 && toString x == s do throw "noncanonical or out-of-range uint256"
+  return x
+
+def excess (j : Json) : Except String (Option Nat) := do
+  if j == .null then return none
+  let x ← decimal j
+  unless x ≤ Fee.maxExcess do throw "excess outside proved 0..2048 fee profile"
+  return some x
+
+def userCall (j : Json) : Except String Queue.Call := do
+  let sender ← field j "source_address" 20
+  if sender == DepositEvent.be 20 (2^160 - 2) then throw "reserved system caller"
+  return ⟨sender, ← entry (← j.getObjValAs? String "data"), ← decimal (← j.getObjVal? "value")⟩
+
+def callStatus {α : Type} : Queue.Reply α → String
+  | .revert => "revert"
+  | .quote _ => "fee"
+  | .added _ => "added"
+
+def summary {α : Type} (b : Queue.Block α) := Json.mkObj [
+  ("fee", toJson (b.price.map toString)), ("results", toJson (b.replies.map callStatus)),
+  ("admitted", toJson b.admitted.length), ("emitted", toJson b.emitted.length),
+  ("waiting", toJson b.next.waiting.length), ("nextExcess", toJson (b.next.excess.map toString))]
+
+def queues (j : Json) : Except String Json := do
+  let mut s : Queue.State Withdrawal := {excess := ← excess (← j.getObjVal? "withdrawalExcess")}
+  let mut t : Queue.State Consolidation := {excess := ← excess (← j.getObjVal? "consolidationExcess")}
+  let mut blocks := #[]
+  for row in ← array j "blocks" do
+    let logs ← (← array row "logs").mapM logOf
+    let some ds := DepositEvent.collect logs
+      | return rejected "InvalidDepositEvent" [("index", toJson blocks.size)]
+    if ds.length > depositCap then return rejected "TooManyRequests" [("index", toJson blocks.size)]
+    let ws ← (← array row "withdrawals").mapM userCall
+    let cs ← (← array row "consolidations").mapM userCall
+    let w := Queue.close Queue.withdrawals s ws
+    let c := Queue.close Queue.consolidations t cs
+    unless w.next.excess.getD 0 ≤ Fee.maxExcess && c.next.excess.getD 0 ≤ Fee.maxExcess do
+      throw s!"block {blocks.size} exceeds proved 0..2048 fee profile"
+    let p : Payload := ⟨ds,w.emitted,c.emitted⟩
+    blocks := blocks.push (Json.mkObj [("withdrawals", summary w), ("consolidations", summary c),
+      ("executionRequests", toJson (p.wire.map hex))])
+    s := w.next
+    t := c.next
+  return ok [("blocks", .arr blocks), ("remaining", Json.mkObj [
+    ("withdrawals", toJson (s.waiting.map withdrawalJson)),
+    ("consolidations", toJson (t.waiting.map consolidationJson))])]
+
 def typed (j : Json) : Except String Json := do
   match ← j.getObjValAs? String "mode" with
   | "check" => inspect (← j.getObjVal? "executionRequests") false
   | "electra" => inspect (← j.getObjVal? "executionRequests") true
   | "encode" => return encodeJson (← payloadOf (← j.getObjVal? "requests"))
   | "produce" => produce j
-  | _ => throw "expected check, electra, encode or produce"
+  | "queues" => queues j
+  | _ => throw "expected check, electra, encode, produce or queues"
 
 end Prague.Cli

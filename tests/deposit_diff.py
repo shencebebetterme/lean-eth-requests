@@ -1,5 +1,10 @@
-"""Run the original two EELS functions with in-memory receipt objects."""
+"""Run the pinned EELS receipt and commitment functions with in-memory receipt objects."""
 import ast
+from hashlib import sha256
+import json
+from pathlib import Path
+import subprocess
+import sys
 from random import Random
 from types import SimpleNamespace
 from test_cli import run
@@ -17,19 +22,19 @@ class InvalidBlock(Exception):
     pass
 
 
-def parser():
+def eels():
     src = ast.parse(fetch("requests.py"))
-    names = {"extract_deposit_data", "parse_deposit_requests"}
+    names = {"extract_deposit_data", "parse_deposit_requests", "compute_requests_hash"}
     defs = [n for n in src.body if isinstance(n, ast.Assign) or
             (isinstance(n, ast.FunctionDef) and n.name in names)]
-    # Only the two dependency-free function bodies and constants from the pinned file.
-    env = dict(Bytes=bytes, Uint=Uint, ulen=len, InvalidBlock=InvalidBlock,
+    # Only the selected function bodies and constants from the pinned file.
+    env = dict(Bytes=bytes, List=list, sha256=sha256, Uint=Uint, ulen=len, InvalidBlock=InvalidBlock,
                hex_to_address=raw, hex_to_bytes32=raw, BlockOutput=SimpleNamespace,
                trie_get=dict.get, decode_receipt=lambda r: r)
     exec(compile(ast.Module(defs, []), "prague/requests.py", "exec"), env)
     assert env["DEPOSIT_CONTRACT_ADDRESS"] == raw(ADDRESS)
     assert env["DEPOSIT_EVENT_SIGNATURE_HASH"] == raw(TOPIC)
-    return env["parse_deposit_requests"]
+    return env["parse_deposit_requests"], env["compute_requests_hash"]
 
 
 def receipts(batch):
@@ -67,8 +72,30 @@ def corpus():
         yield [[sample() for _ in range(rng.randrange(5))] for _ in range(rng.randrange(1, 6))]
 
 
+def check_hash(compute):
+    count = 0
+    for name in ["valid", "encode", "electra", "produce", "queues"]:
+        path = Path("examples") / (name + ".json")
+        doc = json.loads(path.read_text())
+        actual = subprocess.check_output([sys.executable, "scripts/commitment.py", path],
+                                         text=True).strip()
+        checked, = run([doc])
+        assert checked["valid"]
+        if name == "queues":
+            groups = [b["executionRequests"] for b in checked["blocks"]]
+            outputs = json.loads(actual)
+        else:
+            groups = [doc if isinstance(doc, list) else
+                      doc["executionRequests"] if name == "electra" else checked["executionRequests"]]
+            outputs = [actual]
+        for group, value in zip(groups, outputs, strict=True):
+            assert value == hx(compute(list(map(raw, group))))
+            count += 1
+    return count
+
+
 if __name__ == "__main__":
-    parse = parser()
+    parse, compute = eels()
     cases, expected = [], []
     for batch in corpus():
         cases.append(dict(mode="produce", logs=sum(batch, []), withdrawals=[], consolidations=[]))
@@ -83,3 +110,4 @@ if __name__ == "__main__":
     rejected = sum(not x["valid"] for x in expected)
     assert rejected == 326
     print(f"EELS {REV[:10]} agrees on {len(cases)} receipt batches including {rejected} rejections")
+    print(f"EELS agrees on {check_hash(compute)} commitments across all five example files")
