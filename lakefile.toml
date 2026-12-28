@@ -1,0 +1,13 @@
+name = "lean-ethereum-requests"
+version = "0.1.0"
+defaultTargets = ["Prague", "requests"]
+
+[leanOptions]
+warningAsError = true
+
+[[lean_lib]]
+name = "Prague"
+
+[[lean_exe]]
+name = "requests"
+root = "Main"

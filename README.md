@@ -1,0 +1,42 @@
+# Lean Ethereum Requests
+
+[中文说明](README.zh-CN.md)
+
+Can the same execution request list be used for Prague and for the block
+commitment? A type byte on its own disappears from the hash input but makes
+the RPC argument invalid. This checker keeps both outcomes visible.
+
+```sh
+lake build
+lake exe requests examples/tag-only.json
+# {"code":-32602,"commitmentEntries":["0x0001","0xff00"],"index":1,"reason":"EmptyExecutionRequest","valid":false}
+python3 scripts/commitment.py examples/valid.json
+# 0xc4cd4de92430466e0d024aaff655cd9355ad1efc6e9352898eab7a82c460ea21
+scripts/check.sh
+python3 tests/reth_diff.py
+```
+
+With Elan, Lean 4.35.0 and Python 3.10+ the base suite runs offline once
+the toolchain is installed. The differential test also needs rustc and HTTPS.
+With no file, `.lake/build/bin/requests` reads one JSON value per line.
+Supply the fourth argument of `engine_newPayloadV4` directly. Use `[]`
+for no requests, or an array of even-length, 0x-prefixed byte strings.
+Indices start at zero. Null or invalid lists produce a normal verdict
+(exit 0). Malformed input produces an error and exit 2. The filtered entries
+are diagnostic only. Never repair an invalid RPC by silently filtering it.
+The Python wrapper refuses invalid arrays and uses hashlib for SHA-256.
+
+## Evidence
+
+| Source | Checked artifact |
+| --- | --- |
+| [Prague, newPayloadV4 §3](https://github.com/ethereum/execution-apis/blob/074c220c6a19b89f5c75642c23a44e036c35a60c/src/engine/prague.md) | [check_iff](Prague/Validation.lean) proves that adjacent checks imply and are implied by global pairwise order and lengths. |
+| [EIP-7685 commitment](https://eips.ethereum.org/EIPS/eip-7685) | [ordered_producer, commitment_eq](Prague.lean) prove that filtering ordered typed requests yields a valid API list, and that filtering valid lists preserves the commitment for any hash function. The byte codec round-trips. |
+| [Reth validator](https://github.com/paradigmxyz/reth/blob/53752e59747ca1fa7ccbb014d1fab8bc0917c7a2/crates/payload/primitives/src/lib.rs#L748-L771) | [scan_iff and agrees](Prague.lean) connect a diagnostic scan to the Boolean checker. [Differential test](tests/reth_diff.py) checks acceptance and error names on 2,809 arrays, including upstream test shapes. |
+
+The Rust harness verifies the source digest, extracts only the function,
+and substitutes Vec and an error enum for its types. Error precedence is
+tested, not proved. Proofs start at decoded bytes. JSON, hex, cryptographic
+implementations, fork selection, header comparison and request-specific
+payloads (6110/7002/7251) are outside the theorem boundary. Unknown tags are
+allowed by this structural check. A passing verdict cannot establish block validity.
