@@ -56,3 +56,11 @@ are outside the theorem boundary. The generic array interface allows unknown tag
 For the [independent Electra checks](docs/electra.md#reproduce-independent-checks),
 run `npm ci --ignore-scripts && npm test` with Node 24 after building. This uses
 Lodestar, the pinned execution-specs deposit parser and three local EVM runtimes.
+
+## Proof checks
+
+`scripts/check.sh` runs [the dependency audit](tests/Audit.lean) and replays
+the library and CLI modules with `leanchecker`. The audit checks every
+imported project theorem, including private and generated lemmas. It
+rejects additional axiom declarations and dependencies outside `propext`,
+`Classical.choice` and `Quot.sound`.

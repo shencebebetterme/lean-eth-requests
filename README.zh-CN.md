@@ -71,3 +71,9 @@ Python 脚本对所有输入模式先做 Lean 校验，再输出区块承诺。
 80 次询价、174 次回退，以及系统调用前后的存储和出队结果。首次运行需要联网下载固定版本的源码和字节码，每次核对摘要。
 无需钱包或 RPC。Lodestar 的存款金额只测 JavaScript 安全整数范围，
 超出范围的金额用 Python 测试和官方收据解析器核对。
+
+## 证明检查
+
+`scripts/check.sh` 使用 `leanchecker` 重放库和命令行模块。
+[依赖审计](tests/Audit.lean)遍历项目导入的全部定理，包括私有辅助证明和自动生成的引理。
+发现新增公理或依赖 `propext`、`Classical.choice`、`Quot.sound` 之外的公理时，检查失败。
