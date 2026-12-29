@@ -1,0 +1,33 @@
+{
+  "mode": "encode",
+  "requests": {
+    "deposits": [
+      {
+        "pubkey": "0x1b706671b0aa4fe5e01e8bfde43a4642d03f1210fc3fbcb36333a40df5aabcdefea077d931703e24f4f841f3e95ebb4a",
+        "withdrawal_credentials": "0xea13f328ecf898a979d448cab66b58f52ee9287bd08aa792d38cce9282e52c78",
+        "amount": "3720817803",
+        "signature": "0x0a5dd1fcdae234a6354ee8c3f6f22528b3989013b1d2c5ab6ac679db8bd852a1a2ccc0f8f55768f92e2e04efdb0db75de83d3f3f8fa4890c795b7b38f246193c7754476b0137bd11cfcb0fa79d8bd41d7bae3680b7e3957893be0272ba42a365",
+        "index": "0"
+      }
+    ],
+    "withdrawals": [
+      {
+        "source_address": "0x55e67084553c74a7894177967103e93d0bf544d7",
+        "validator_pubkey": "0x212c32baf9e144dc90ce8070de4c740ad25d8d13fe09d09b1f9b42c000c19f335fa021a2db40850403fa84161ad36e80",
+        "amount": "0"
+      }
+    ],
+    "consolidations": [
+      {
+        "source_address": "0x3314a038a0b767bb5edfd9229c7b23e50eb3c65d",
+        "source_pubkey": "0x1e6cb9e620f415a16f4061c1a956d2b78ac810c2016d599592b6102b1d401209928962633af500fb8f76fbb9d7881e33",
+        "target_pubkey": "0x1e6cb9e620f415a16f4061c1a956d2b78ac810c2016d599592b6102b1d401209928962633af500fb8f76fbb9d7881e33"
+      },
+      {
+        "source_address": "0x730987ca7c7e6275fd4f9b2733adf4fc7fe62b44",
+        "source_pubkey": "0xa75a7410f1f9391aa16cdab3f64394d2bbd9d772f9caa2da6927c07ea6b7f08a550c515aa92fa2590a153619c1499f9e",
+        "target_pubkey": "0xeb5a6f27200ba1eb814d7ba8257f04e9158d576455ce72d699d14e44b5725681e3e1955c687b24e4399ebc8da4d96f45"
+      }
+    ]
+  }
+}

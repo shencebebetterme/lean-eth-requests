@@ -42,8 +42,8 @@ python3 scripts/verify.py examples/evm-electra.json "$d/Evm.lean"
 [有深度限制的 JSON 解析器](Prague/Input.lean)拒绝重复键，包括嵌套对象内或转义后才相同的键。
 独立对照和承诺工具都会先用 Lean 检查原始文档，防止其他 JSON 解析器悄悄覆盖重复字段。
 
-**请求数组和 Electra 检查接口达到 L5。** `--certificate` 自动使用严格退出码，目标路径必须尚不存在。
-输入可为数组，或仅含 `mode`（`check` 或 `electra`）与 `executionRequests` 的对象。
+**六种接口在本文列明的模型内达到 L5。** `--certificate` 自动使用严格退出码，目标路径必须尚不存在。
+检查接口的输入可为数组，或仅含 `mode`（`check` 或 `electra`）与 `executionRequests` 的对象。
 Lean 内核用 `decide +kernel` 计算诊断扫描器，再用[证据定理](Prague/Evidence.lean)推导结论。
 
 * `envelope_sound` 证明 Prague 数组各项都有数据，类型严格递增且唯一，过滤不改变模型中任意承诺函数的输入。
@@ -57,7 +57,42 @@ Lean 内核用 `decide +kernel` 计算诊断扫描器，再用[证据定理](Pra
 
 原文字节绑定由复核器执行。JSON、十六进制解析和输出比对位于内核之外。
 大输入可能超出内核资源限制，原生程序已有满容量往返测试。
-生产、编码、费用队列接口有 L4 差分证据。对其生成的请求数组签发证书只涵盖该数组本身，未涵盖产生该数组的整个过程。
+
+## 核验生产历史
+
+运行 `lake build` 后可直接使用 Python 标准库离线核验仓库中的 EVM 和 SSZ 记录。
+如果只想证明本地 CLI 的结果，可以在两条命令中同时省略 `--observed`。
+
+```sh
+d=$(mktemp -d)
+for mode in encode produce queues; do
+  f="examples/evm-$mode"
+  .lake/build/bin/requests --certificate "$d/$mode.lean" "$f.json" --observed "$f.observed.json"
+  python3 scripts/verify.py "$f.json" "$d/$mode.lean" --observed "$f.observed.json"
+done
+```
+
+| 原始输入和独立输出 | [Production.lean](Prague/Production.lean) 中的内核结论 |
+| --- | --- |
+| [结构化记录](examples/evm-encode.json) 与 [Lodestar 编码](examples/evm-encode.observed.json) | `encode_sound` 证明观察到的字节可解码回原始载荷，且载荷唯一。 |
+| [日志与已入队调用](examples/evm-produce.json) 与 [系统调用输出](examples/evm-produce.observed.json) | `produce_sound` 逐条核对相关日志、按容量截取的队首和完整的剩余调用数据。 |
+| [连续三块的付费调用](examples/evm-queues.json) 与 [本地 EVM 记录](examples/evm-queues.observed.json) | `queues_sound` 核对逐次调用判定、费用、超额量、区块请求字节和队列计数。所有区块解码得到的记录依次拼上末尾等待列表，恰好是入队序列，重复项也保留。 |
+
+三份样例共享中间区块。末块有 17 次提款入队，两类队列各剩一条。
+[EVM 驱动](tests/evm_driver.mjs)逐块读取合约存储中的等待条目。
+观察文件必须恰含原始请求 `input` 和独立输出 `observed`，每个输入对象只接受约定字段。
+复验器先用 Python 独立重算事件布局、费用、先入先出顺序和小端编码，再核对证明。
+两份输入内容不一致时返回 1 并输出 `observation_mismatch`。
+JSON 输出中的 `at` 指向首个差异字段，例如 `observed.blocks[0].withdrawals.admitted`。
+任一原文仅追加换行后，旧证书也会以 `certificate_mismatch` 被拒绝。
+
+记录由本地 EVM、执行规范解析器和 Lodestar 生成。`npm test` 会逐字节复现，
+也可以用 `node scripts/compare.mjs --observe examples/evm-queues.json` 重新采集队列记录。
+运行 `node tests/evm_diff.mjs --certify` 可对 13 个生产区块逐个核验生产与编码证书，
+再核验 5 组多区块费用历史和上述 3 份样例，共 34 份内核证书。
+内核检查规范化的数据，假设起始队列为空，每块末尾有一次系统调用。
+日志完整性、调用者身份、采集来源以及 EVM、合约存储、余额和 gas 的真实性都在证明之外。
+详见[采集格式和复验边界](docs/electra.md#production-certificates)。
 
 ## Electra 主网的三类请求
 

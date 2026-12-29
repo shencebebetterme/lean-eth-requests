@@ -7,7 +7,7 @@ open Lean
 private def literalList (render : α → String) (xs : List α) : String :=
   "[" ++ String.intercalate ", " (xs.map render) ++ "]"
 
-private def inputHex (raw : ByteArray) : String := Id.run do
+def inputHex (raw : ByteArray) : String := Id.run do
   let mut out := ""
   for byte in raw do
     out := (out.push (byte.toNat / 16).digitChar).push (byte.toNat % 16).digitChar

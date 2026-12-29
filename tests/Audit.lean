@@ -4,6 +4,12 @@ import Lean
 
 #print axioms Prague.envelope_sound
 #print axioms Prague.Electra.payload_sound
+#print axioms Prague.Electra.Production.encode_sound
+#print axioms Prague.Electra.Production.produce_sound
+#print axioms Prague.Electra.Production.decision_sound
+#print axioms Prague.Electra.Production.priced
+#print axioms Prague.Electra.Production.replay_sound
+#print axioms Prague.Electra.Production.queues_sound
 #print axioms Prague.check_iff
 #print axioms Prague.filtering_identity
 #print axioms Prague.canonical

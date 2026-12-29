@@ -31,8 +31,17 @@ def check(doc, valid=True, status=0):
 
 
 if __name__ == "__main__":
+    for mode in ("queues", "produce", "encode"):
+        path = Path("examples", f"evm-{mode}.json")
+        saved = path.with_suffix(".observed.json").read_bytes()
+        produced = subprocess.check_output(["node", "scripts/compare.mjs", "--observe", path])
+        assert produced == saved
+        assert check(json.loads(path.read_bytes()))["observed"] == json.loads(saved)["observed"]
     capture = json.loads(Path("examples/evm-electra.json").read_bytes())
     assert check(capture)["codecs"] == ["lodestar"]
+    unsupported = subprocess.run(["node", "scripts/compare.mjs", "--observe",
+                                  "examples/evm-electra.json"], capture_output=True)
+    assert unsupported.returncode == 2 and b"--observe requires" in unsupported.stderr
     assert check(capture["executionRequests"])["mode"] == "array"
     shorter = deepcopy(capture)
     shorter["executionRequests"][1] = shorter["executionRequests"][1][:-2]

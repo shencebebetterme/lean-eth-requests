@@ -48,11 +48,11 @@ rejects duplicate keys even after unescaping, including nested records.
 Both comparison and commitment tools validate the original document before
 their host JSON decoders can discard a repeated key.
 
-**L5 for the request-array and Electra inspection profiles.** The
-`--certificate` option implies strict status and requires a fresh path. It
-accepts a raw array or an object containing exactly `mode` (`check` or
-`electra`) and `executionRequests`. The kernel reduces the actual diagnostic
-scanner with `decide +kernel`. [Evidence.lean](Prague/Evidence.lean) derives
+**L5 for the six documented profiles.** The `--certificate` option implies
+strict status and requires a fresh path. For inspection it accepts a raw
+array or an object containing exactly `mode` (`check` or `electra`) and
+`executionRequests`. The kernel reduces the actual diagnostic scanner
+with `decide +kernel`. [Evidence.lean](Prague/Evidence.lean) derives
 
 * `envelope_sound` for a Prague array. Every entry has data, types are strictly
   increasing and unique, and filtering preserves the input to any commitment
@@ -72,9 +72,45 @@ Kernel failure also returns 1. Input format and I/O errors return 2.
 The raw hex comment binds bytes at the verifier boundary. JSON, hex and
 report projection stay outside the kernel. Large valid inputs may exceed
 kernel resource limits. Full-size groups are exercised in native tests.
-The producer, encoder and fee-queue interfaces have L4 differential evidence.
-Their generated arrays can be checked separately, which does not certify
-the production history.
+
+## Certify a production history
+
+The following checks work offline after `lake build`. They use the supplied
+EVM and SSZ recordings. To certify a single CLI result, omit `--observed`
+on both commands. The source then contains the local report alone.
+
+```sh
+d=$(mktemp -d)
+for mode in encode produce queues; do
+  f="examples/evm-$mode"
+  .lake/build/bin/requests --certificate "$d/$mode.lean" "$f.json" --observed "$f.observed.json"
+  python3 scripts/verify.py "$f.json" "$d/$mode.lean" --observed "$f.observed.json"
+done
+```
+
+| Input and independently recorded output | Kernel conclusion in [Production.lean](Prague/Production.lean) |
+| --- | --- |
+| [Typed records](examples/evm-encode.json) and [Lodestar bytes](examples/evm-encode.observed.json) | `encode_sound` proves the observed groups decode to the supplied payload and uniquely determine it. |
+| [Logs and admitted calls](examples/evm-produce.json) and [system returns](examples/evm-produce.observed.json) | `produce_sound` checks relevant logs in order, both capped prefixes, and the exact unconsumed calldata. |
+| [Three paid blocks](examples/evm-queues.json) and [EVM results](examples/evm-queues.observed.json) | `queues_sound` checks every decision, integer fee, excess transition, emitted group and queue count. Decoded outputs followed by the observed final tails recover the full admitted sequences, including duplicates. |
+
+The middle block supplies the other two recordings. The final block admits
+17 withdrawals and leaves one record in each queue. The independent
+[EVM driver](tests/evm_driver.mjs) reads live storage for the waiting entries.
+The verifier replays the event layout, fees, FIFO and little-endian packing
+in Python before checking the independently reconstructed Lean proof.
+The two inputs must match the [capture format](docs/electra.md#production-certificates).
+An observation mismatch returns 1 with `observation_mismatch` on stderr.
+The JSON result identifies the first conflicting field, such as
+`observed.blocks[0].withdrawals.admitted`. A byte-only edit to either
+file invalidates the old proof with `certificate_mismatch`.
+
+These are proofs of normalized execution under trusted caller and receipt
+metadata. The initial queues are empty. The capture's origin, EVM execution,
+gas, balances, storage authenticity and completeness of the log remain
+external assumptions. Use `npm test` to reproduce the deterministic local
+recordings with the pinned upstream implementations. Run
+`node tests/evm_diff.mjs --certify` to kernel-check the full EVM test corpus.
 
 ## Mainnet typed requests
 

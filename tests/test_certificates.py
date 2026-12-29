@@ -57,9 +57,8 @@ with tempfile.TemporaryDirectory(prefix="requests-test-") as d:
         file.write_text(json.dumps(obj))
         execute(1, BIN, "--certificate", dest, file)
         assert not dest.exists()
-    for mode in ("produce", "encode", "queues"):
-        execute(2, BIN, "--certificate", dest, f"examples/{mode}.json")
-        assert not dest.exists()
+    execute(2, BIN, "--certificate", dest, EVM, "--observed", EVM)
+    assert not dest.exists()
     file.write_text('{"mode":"check","executionRequests":[],"unexpected":true}')
     execute(2, BIN, "--certificate", dest, file)
     assert not dest.exists()

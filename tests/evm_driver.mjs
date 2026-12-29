@@ -53,7 +53,33 @@ export function record(q) {
 // The initialization transaction writes EXCESS_INHIBITOR. An arbitrary live
 // pre-state can instead be sampled directly by setting slot 0 in an empty VM.
 const inhibitor = (1n << 256n) - 1n;
-export async function observeQueues(doc, deposits, generate) {
+
+async function slotValue(vm, q, slot) {
+  const value = await vm.stateManager.getStorage(q.to,word(slot));
+  return value.length ? BigInt(hex(value)) : 0n;
+}
+
+// Read the ordered live slots, including zero-padded words and the original
+// big-endian uint64. The two bytecodes use strides of 3 and 4 respectively.
+export async function stored(vm, q) {
+  const read = slot => slotValue(vm,q,slot);
+  const head = await read(2), tail = await read(3);
+  const stride = q.tag === 1 ? 3n : 4n;
+  const calls = [];
+  for (let i = head; i < tail; i++) {
+    const base = 4n + i * stride;
+    const src = word(await read(base));
+    const chunks = [];
+    for (let k=1n; k<stride; k++) chunks.push(word(await read(base+k)));
+    const data = Buffer.concat(chunks);
+    assert.ok(src.subarray(0,12).every(x => x === 0));
+    assert.ok(data.subarray(q.width).every(x => x === 0));
+    calls.push({source_address:hex(src.subarray(12)),data:hex(data.subarray(0,q.width))});
+  }
+  return calls;
+}
+
+export async function observeQueues(doc, deposits, generate, onQueue) {
   const vm = await boot();
   const expected = {valid:true,blocks:[],remaining:{withdrawals:[],consolidations:[]}};
   const pending = {withdrawals:[],consolidations:[]};
@@ -66,10 +92,8 @@ export async function observeQueues(doc, deposits, generate) {
     for (const q of queues) {
       const buffer = pending[q.name];
       const results = [];
-      const read = async slot => {
-        const value = await vm.stateManager.getStorage(q.to, word(slot));
-        return value.length ? BigInt(hex(value)) : 0n;
-      };
+      const events = [];
+      const read = slot => slotValue(vm,q,slot);
       const invoke = async (caller, data, value) => (await transaction(vm,{
         to:q.to, caller, data:new Uint8Array(data), value, gasLimit:30_000_000n, skipBalance:true
       })).execResult;
@@ -84,18 +108,28 @@ export async function observeQueues(doc, deposits, generate) {
         const r = await invoke(address(input.source_address),raw(input.data),BigInt(input.value));
         if (r.exceptionError) {
           assert.equal(r.exceptionError.error,"revert");
+          assert.equal(r.returnValue.length,0);
+          assert.equal(r.logs?.length ?? 0,0);
           results.push("revert");
         } else if (r.returnValue.length) {
           assert.equal(r.returnValue.length,32);
           assert.equal(BigInt(hex(r.returnValue)),quoted);
+          assert.equal(r.logs?.length ?? 0,0);
           results.push("fee");
         } else {
+          assert.equal(r.logs.length,1);
+          const [emitter,topics,data] = r.logs[0];
+          assert.equal(hex(emitter),q.to.toString());
+          assert.deepEqual(topics,[]);
+          assert.equal(hex(data),input.source_address.toLowerCase()+input.data.slice(2).toLowerCase());
+          events.push({source_address:hex(data.subarray(0,20)),data:hex(data.subarray(20))});
           results.push("added");
           buffer.push(input);
         }
       }
-      const admitted = buffer.length - before;
-      assert.equal(await read(1), BigInt(admitted));
+      const admitted = Number(await read(1));
+      assert.equal(admitted,buffer.length-before);
+      assert.equal(admitted,events.length);
       const end = await invoke(system, [], 0n);
       assert.equal(end.exceptionError, undefined);
       assert.equal(await read(1), 0n);
@@ -109,14 +143,16 @@ export async function observeQueues(doc, deposits, generate) {
         assert.equal(buffer.length, 0);
       }
       assert.equal((await read(3)) - (await read(2)), BigInt(buffer.length));
+      const waiting = await stored(vm,q);
+      expected.remaining[q.name] = waiting.map(record(q));
+      assert.deepEqual(expected.remaining[q.name],buffer.map(record(q)));
+      if (onQueue) onQueue(index,q,events,waiting);
       result[q.name] = {
         fee:quoted === null ? null : String(quoted), results, admitted,
-        emitted:body.length / (q.width+20), waiting:buffer.length, nextExcess:String(await read(0))
+        emitted:body.length / (q.width+20), waiting:waiting.length, nextExcess:String(await read(0))
       };
     }
     expected.blocks.push(result);
   }
-  for (const q of queues)
-    expected.remaining[q.name] = pending[q.name].map(record(q));
   return expected;
 }

@@ -86,6 +86,86 @@ The Python wrapper validates its input with Lean before using hashlib.
 It returns one commitment per block for `queues` and a single commitment
 for any other accepted input.
 
+## Production certificates
+
+Use `encode`, `produce` or `queues` in the original single-document format.
+Certificate mode requires exactly the documented fields at every level.
+The optional observation file has two fields. `input` holds the complete
+parsed original document. `observed` holds the normalized result with
+`valid: true` and every output field from the selected mode. The source
+and observation are separate byte snapshots. The verifier rejects a
+changed request even if its result happens to be identical.
+
+```sh
+lake build
+d=$(mktemp -d)
+f=examples/evm-queues
+.lake/build/bin/requests --certificate "$d/History.lean" "$f.json" --observed "$f.observed.json"
+python3 scripts/verify.py "$f.json" "$d/History.lean" --observed "$f.observed.json"
+
+# With Node and the pinned dependencies, collect an independent report.
+node scripts/compare.mjs --observe "$f.json" > "$d/Recording.json"
+cmp "$d/Recording.json" "$f.observed.json"
+```
+
+For a local proof without an external observation, omit `--observed` from
+both commands. Use a fresh output path. Only the second command checks
+the kernel proof. Python independently parses the event slots, converts
+the withdrawal amount from big endian, runs the fee loop to termination,
+drains both queues, packs SSZ records and checks the complete report.
+[ProductionCertificate.lean](../Prague/ProductionCertificate.lean) and
+[the verifier](../scripts/verify.py) independently serialize the literal
+inputs and observed outputs. The verifier compares both reconstructions
+and the supplied bytes. It runs Lean only on its own numeric reconstruction.
+Certificates contain the entire original input in hex. Treat them as
+sensitively as the documents they describe.
+
+In [Production.lean](../Prague/Production.lean), `encode_sound` connects
+the observed bytes to the specific supplied records. `produce_sound`
+relates every relevant log to a decoded deposit, preserves multiplicity
+and checks the raw FIFO suffix of already admitted calls. `queues_sound`
+derives the following facts from successful computation of the entire
+recorded report.
+
+* Every user value fits uint256 and the caller differs from the system
+  address. The first and last excess and every intermediate excess are in
+  the checked range. A live price satisfies the terminating integer fee
+  loop. Every reported call is classified under that block's price.
+* Each frame contains the exact SSZ payload from the logs and dequeued
+  records. Its counts, remaining lengths and next excess agree with
+  admissions. A call that reverts never enters the admitted sequence.
+* Decode all reported groups, concatenate the records of each queue in
+  order and append the observed final tail. The result equals the sequence
+  of admitted records in that queue, including duplicates.
+
+The [three captured examples](../tests/evm_diff.mjs) share a block.
+The real deposit runtime supplies a receipt log for the pinned EELS
+parser. The initial queues have withdrawal excess 17 and a consolidation
+inhibitor. A fresh VM retains both queues across three block-ending calls.
+The middle block supplies the producer's admitted inputs from contract
+logs, emitted bytes from system returns and the unserved suffix from storage.
+Its three groups are also decoded and serialized with Lodestar. In the
+final block two identical withdrawals are admitted and one record of each
+type stays queued. The [driver](../tests/evm_driver.mjs) compares return
+words on queries, admission logs, storage counts, head and tail, and every
+live waiting slot after each block. The certificate includes the projected
+statuses and fees, group bytes, counts and final typed tails. Intermediate
+storage words and raw call logs are checked by the driver.
+
+For custom captures, `--observe` uses the same independent adapters as
+`compare.mjs`. Only `queues` runs both EVM contracts. `produce` starts from
+caller-supplied admissions. `encode` starts from caller-supplied records.
+The Bash commands above need no network or SDK for offline verification.
+The kernel does not authenticate the collector, prove runtime bytecode,
+or establish that all calls or logs were supplied. No balances, gas,
+receipt proofs or historical mainnet state are modeled.
+
+[Regression tests](../tests/test_production.py) alter every field in the
+three recordings, edit raw whitespace, swap observations and append
+untrusted code. They also change 11 literals in controlled templates,
+including fee, excess, reply, system caller, overflow, wire and tail values,
+and require direct kernel rejection.
+
 ## What the theorems cover
 
 * [Codec](../Prague/Codec.lean) constructs bijections between records and
@@ -172,6 +252,7 @@ Ethereum RPC endpoint, accounts with funds, signing keys or wallet are needed.
 ```sh
 npm ci --ignore-scripts
 npm test
+node tests/evm_diff.mjs --certify
 ```
 
 * [Receipt tests](../tests/deposit_diff.py) run `parse_deposit_requests` and
@@ -208,6 +289,9 @@ npm test
   111 admissions, 80 fee queries, 174 reverts, the admission counter before
   and after the system call, excess, head/tail distance, emitted bytes and
   unserved records. The VM skips balance checks. Constructors are omitted.
+* The optional `--certify` run checks 34 independent production reports
+  with the kernel. It certifies both production and encoding for each of
+  the 13 blocks, all five fee histories and the three published captures.
 
 [Fixture loader](../tests/upstream.py) pins the execution-specs revision and
 checks SHA-256 before using downloaded or cached files. These are bounded
