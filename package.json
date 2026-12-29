@@ -1,5 +1,5 @@
 {
-  "name": "lean-ethereum-requests",
+  "name": "lean-eth-requests",
   "private": true,
   "engines": {
     "node": ">=22.14.0"

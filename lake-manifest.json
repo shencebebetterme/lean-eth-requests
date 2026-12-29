@@ -1,6 +1,6 @@
 {"version": "1.3.0",
  "packagesDir": ".lake/packages",
  "packages": [],
- "name": "«lean-ethereum-requests»",
+ "name": "«lean-eth-requests»",
  "lakeDir": ".lake",
  "fixedToolchain": false}

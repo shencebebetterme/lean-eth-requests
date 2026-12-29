@@ -1,4 +1,4 @@
-name = "lean-ethereum-requests"
+name = "lean-eth-requests"
 version = "0.1.0"
 defaultTargets = ["Prague", "requests"]
 
