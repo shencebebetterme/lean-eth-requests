@@ -1,6 +1,6 @@
-# Ethereum 执行请求的 Lean 验证器
+# Lean Ethereum Execution Requests · 以太坊执行请求
 
-[English](README.md) · [规范与证明索引](README.md#evidence)
+[English](README.md) · [规范与证明索引](README.md#evidence) · [Lean 项目目录](https://github.com/shencebebetterme/lean-portfolio/blob/main/README.zh-CN.md)
 
 ```sh
 lake build

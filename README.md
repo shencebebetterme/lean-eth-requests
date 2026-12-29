@@ -1,6 +1,6 @@
-# Lean Ethereum Requests
+# Lean Ethereum Execution Requests
 
-[中文说明](README.zh-CN.md)
+[中文说明](README.zh-CN.md) · [Lean Portfolio](https://github.com/shencebebetterme/lean-portfolio)
 
 Can the same execution request list be used for Prague and for the block
 commitment? A type byte on its own disappears from the hash input but makes
