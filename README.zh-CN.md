@@ -1,6 +1,12 @@
 # Lean Ethereum Execution Requests · 以太坊执行请求
 
-[English](README.md) · [规范与证明索引](README.md#evidence) · [Lean 项目目录](https://github.com/shencebebetterme/lean-portfolio/blob/main/README.zh-CN.md)
+[English](README.md) · [规范与证明索引](README.md#evidence) · [LeanFactory](https://github.com/shencebebetterme/LeanFactory/blob/main/README.zh-CN.md)
+
+核验以太坊 Prague Engine API 接收的执行请求，并重建区块承诺使用的条目。Lean 4 模型还对照 EVM 实测输出，检查 Electra 请求编码、生成和队列账目。
+
+[复验命令与证明](https://github.com/shencebebetterme/LeanFactory/blob/main/PROJECTS.md#lean-eth-requests)
+
+## 只有类型字节的请求
 
 ```sh
 lake build
