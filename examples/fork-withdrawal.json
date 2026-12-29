@@ -1,0 +1,224 @@
+{
+  "kind": "withdrawal",
+  "common": [
+    {
+      "parent": 0,
+      "events": [],
+      "returns": "0x",
+      "sources": [],
+      "after": {
+        "tip": 100,
+        "head": 0,
+        "tail": 0,
+        "live": []
+      }
+    },
+    {
+      "parent": 100,
+      "events": [
+        "0xa2d23aa53f18a679aea411f5251b14762082ff7afb371cf006aead2f998ab76df02016c0c1806104e68ba63794bffc27dfb16c719a64c844ce01576152887335418d8c2b0000000000000000",
+        "0x0846f49672d2856358a4e27eb361edf265b14f6dc054268feba7c4fdf05481ad8b44c9f40b01e352d81d251079567a21278383dd418ebd823bf656a0d6a7c1cdb72b164e0102030405060708",
+        "0x6ebaae87a58d654e01a5b40741a6c56da9e09f608471302dd0a0dccc461e4bee27687b29558365a0caafa4e95eecf81c6f559b4ae8b7b1c1a7eb55e059c70e662dc99f71ffffffffffffffff",
+        "0xd52e6878d8474539aba58590cfec9ee9ee0eef53498e3accb599f49a9de8152ec28d2e5d9f05e7eebb4123c144827617b727b2b68fe1a5ff14e0551fdce65cffa36729946c0b41b8274bd4ab",
+        "0x3ba122690b01252355a656195d317664323d40460dac456b9a920c68f4b2de6e5db1e191ea86693cadd3a29a2918f411fff9ca23360a993d80d5545f6006a9981a05b2b8c85bf4cd06a0da37",
+        "0xa115dc5a3ebb040effa628a2eb774fe0776c9039d2c94f0a7f8b24364a7da8aef8d694c63408eb8a9f6521730eae720c47cbe28fdd348d7bedca539fe326f73190a33cdb23aaa7e2e5f5e0c2",
+        "0x0789964b7175e4f9a9a7f92b79bc275cbb9be02b97e659a864853c05a14772ee93fa47fa7e8a6dd991f7a04cf344f1078f9df9fb845e81b959bf52de664545c90642c6fe7ef95af7c44ae64e",
+        "0x6dfd503ca42fc4e353a7cbb40702ffd700ca301e5b036347497e54d3f7113b2f2e1ef92ec80bef2782891f24d8da6f02d86f11682b8775f7c6b4511eea6592627ce04f22da490d0ca29fecd9",
+        "0xd371092dd7e9a3cefda89c3d9547d85344f8811120206ee62e776ca14edb056fc943ac62128d7175741b9efdbd70edfc204128d4d2b1693532a9505d6d85e0fbf27ed9453598c02181f5f265",
+        "0x3ae5c31e0aa383b9a7a86dc6238db0ce8927d104e43d788413708470a4a5cfaf65675f975c0ff2c366ad1dd6a2076bf76813404179da5d739f9e509df0a42e94681c636891e87336604af8f1",
+        "0xa0597d0f3d5e63a351a93f4fb1d2894acd5621f7a95a8223f8699b3efb6f98ef008c12cba6907411573f9cae879de9f2b0e557ad200451b20b934fdd74c47b2cdebaec8bec37264b3f9ffe7c",
+        "0x06cd37007018438efba910d83f1861c5128571ea6d778cc2dc62b30c5239622f9bb0c5fff112f65f49d11b876c3367ecf8b76f1ac72d45f078884e1cf7e3c9c5555876af4787da601ef40408",
+        "0x6c40f1f2a3d22279a5aae161ce5d3a4156b4c2dc32949661c15bcbdba8032c7036d478343b9478ad3b639a6051c9e5e7408987866e57392ee47d4d5c7b03175ecbf7ffd2a3d68d75fd490a93",
+        "0xd2b4abe3d68c02634eaab3ea5ca312bd9be212cff6b1a1ffa654e3a9ffcef6b0d1f92a688515fafc2cf61938365f64e2885b9ef215812e6c51724c9bfe2364f7419589f5fe26408adc9e101f",
+        "0x382865d40946e24ef8ab8473eae8eb38e01162c2bbceab9e8b4efb775598bff06c1ddd9ccf977c4a1e8898111cf5e2dcd02eb65fbcaa22aabd674bdb8142b28fb73313185975f39ebbf317ab",
+        "0x9e9c1ec53c00c239a2ab55fc782ec3b42440b3b57febb53d70471346ac628930084290d01919fe98101a17ea018b60d71800cdcb63d416e82a5c4b1b056200282dd19c3cb5c4a6b399481d36",
+        "0x0510d8b66fbaa1234cac278506739c2f696f03a84408bfdc55402b14022c5371a3664305639a80e602ac96c2e621ded260d2e5380afd0a2696514a5a88824dc1a36f265f101459c8789d23c2"
+      ],
+      "returns": "0xa2d23aa53f18a679aea411f5251b14762082ff7afb371cf006aead2f998ab76df02016c0c1806104e68ba63794bffc27dfb16c719a64c844ce01576152887335418d8c2b00000000000000000846f49672d2856358a4e27eb361edf265b14f6dc054268feba7c4fdf05481ad8b44c9f40b01e352d81d251079567a21278383dd418ebd823bf656a0d6a7c1cdb72b164e08070605040302016ebaae87a58d654e01a5b40741a6c56da9e09f608471302dd0a0dccc461e4bee27687b29558365a0caafa4e95eecf81c6f559b4ae8b7b1c1a7eb55e059c70e662dc99f71ffffffffffffffffd52e6878d8474539aba58590cfec9ee9ee0eef53498e3accb599f49a9de8152ec28d2e5d9f05e7eebb4123c144827617b727b2b68fe1a5ff14e0551fdce65cffa3672994abd44b27b8410b6c3ba122690b01252355a656195d317664323d40460dac456b9a920c68f4b2de6e5db1e191ea86693cadd3a29a2918f411fff9ca23360a993d80d5545f6006a9981a05b2b837daa006cdf45bc8a115dc5a3ebb040effa628a2eb774fe0776c9039d2c94f0a7f8b24364a7da8aef8d694c63408eb8a9f6521730eae720c47cbe28fdd348d7bedca539fe326f73190a33cdbc2e0f5e5e2a7aa230789964b7175e4f9a9a7f92b79bc275cbb9be02b97e659a864853c05a14772ee93fa47fa7e8a6dd991f7a04cf344f1078f9df9fb845e81b959bf52de664545c90642c6fe4ee64ac4f75af97e6dfd503ca42fc4e353a7cbb40702ffd700ca301e5b036347497e54d3f7113b2f2e1ef92ec80bef2782891f24d8da6f02d86f11682b8775f7c6b4511eea6592627ce04f22d9ec9fa20c0d49dad371092dd7e9a3cefda89c3d9547d85344f8811120206ee62e776ca14edb056fc943ac62128d7175741b9efdbd70edfc204128d4d2b1693532a9505d6d85e0fbf27ed94565f2f58121c098353ae5c31e0aa383b9a7a86dc6238db0ce8927d104e43d788413708470a4a5cfaf65675f975c0ff2c366ad1dd6a2076bf76813404179da5d739f9e509df0a42e94681c6368f1f84a603673e891a0597d0f3d5e63a351a93f4fb1d2894acd5621f7a95a8223f8699b3efb6f98ef008c12cba6907411573f9cae879de9f2b0e557ad200451b20b934fdd74c47b2cdebaec8b7cfe9f3f4b2637ec06cd37007018438efba910d83f1861c5128571ea6d778cc2dc62b30c5239622f9bb0c5fff112f65f49d11b876c3367ecf8b76f1ac72d45f078884e1cf7e3c9c5555876af0804f41e60da87476c40f1f2a3d22279a5aae161ce5d3a4156b4c2dc32949661c15bcbdba8032c7036d478343b9478ad3b639a6051c9e5e7408987866e57392ee47d4d5c7b03175ecbf7ffd2930a49fd758dd6a3d2b4abe3d68c02634eaab3ea5ca312bd9be212cff6b1a1ffa654e3a9ffcef6b0d1f92a688515fafc2cf61938365f64e2885b9ef215812e6c51724c9bfe2364f7419589f51f109edc8a4026fe382865d40946e24ef8ab8473eae8eb38e01162c2bbceab9e8b4efb775598bff06c1ddd9ccf977c4a1e8898111cf5e2dcd02eb65fbcaa22aabd674bdb8142b28fb7331318ab17f3bb9ef375599e9c1ec53c00c239a2ab55fc782ec3b42440b3b57febb53d70471346ac628930084290d01919fe98101a17ea018b60d71800cdcb63d416e82a5c4b1b056200282dd19c3c361d4899b3a6c4b5",
+      "sources": [
+        [
+          101,
+          0,
+          0
+        ],
+        [
+          101,
+          1,
+          1
+        ],
+        [
+          101,
+          2,
+          2
+        ],
+        [
+          101,
+          3,
+          3
+        ],
+        [
+          101,
+          4,
+          4
+        ],
+        [
+          101,
+          5,
+          5
+        ],
+        [
+          101,
+          6,
+          6
+        ],
+        [
+          101,
+          7,
+          7
+        ],
+        [
+          101,
+          8,
+          8
+        ],
+        [
+          101,
+          9,
+          9
+        ],
+        [
+          101,
+          10,
+          10
+        ],
+        [
+          101,
+          11,
+          11
+        ],
+        [
+          101,
+          12,
+          12
+        ],
+        [
+          101,
+          13,
+          13
+        ],
+        [
+          101,
+          14,
+          14
+        ],
+        [
+          101,
+          15,
+          15
+        ]
+      ],
+      "after": {
+        "tip": 101,
+        "head": 16,
+        "tail": 17,
+        "live": [
+          {
+            "entry": "0x0510d8b66fbaa1234cac278506739c2f696f03a84408bfdc55402b14022c5371a3664305639a80e602ac96c2e621ded260d2e5380afd0a2696514a5a88824dc1a36f265f101459c8789d23c2",
+            "source": [
+              101,
+              16,
+              16
+            ]
+          }
+        ]
+      }
+    }
+  ],
+  "abandoned": [
+    {
+      "parent": 101,
+      "events": [
+        "0x6b8492a7a275810ef6acf80e94b974abad9e539b0825ca7a3a3943e259f61cb13e8af639ad1c0234f33e149bcbb85ccca8a4fca4b127fe650346499a0ba19b5a1a0eaf826c630cdd57f3294d",
+        "0xd1f84c98d52f61f9a0acc99722ff4d27f2cca38dcd42d4191f325bb1afc0e6f1d9afa86df89d8482e5d09374b04edac7f07614115850f2a36f3c48d98fc1e9f390ac39a6c7b3bff236482fd9"
+      ],
+      "returns": "0x0510d8b66fbaa1234cac278506739c2f696f03a84408bfdc55402b14022c5371a3664305639a80e602ac96c2e621ded260d2e5380afd0a2696514a5a88824dc1a36f265fc2239d78c85914106b8492a7a275810ef6acf80e94b974abad9e539b0825ca7a3a3943e259f61cb13e8af639ad1c0234f33e149bcbb85ccca8a4fca4b127fe650346499a0ba19b5a1a0eaf824d29f357dd0c636cd1f84c98d52f61f9a0acc99722ff4d27f2cca38dcd42d4191f325bb1afc0e6f1d9afa86df89d8482e5d09374b04edac7f07614115850f2a36f3c48d98fc1e9f390ac39a6d92f4836f2bfb3c7",
+      "sources": [
+        [
+          101,
+          16,
+          16
+        ],
+        [
+          200,
+          0,
+          17
+        ],
+        [
+          200,
+          1,
+          18
+        ]
+      ],
+      "after": {
+        "tip": 200,
+        "head": 0,
+        "tail": 0,
+        "live": []
+      }
+    }
+  ],
+  "restored": {
+    "tip": 101,
+    "head": 16,
+    "tail": 17,
+    "live": [
+      {
+        "entry": "0x0510d8b66fbaa1234cac278506739c2f696f03a84408bfdc55402b14022c5371a3664305639a80e602ac96c2e621ded260d2e5380afd0a2696514a5a88824dc1a36f265f101459c8789d23c2",
+        "source": [
+          101,
+          16,
+          16
+        ]
+      }
+    ]
+  },
+  "replacement": [
+    {
+      "parent": 101,
+      "events": [
+        "0x376c068908e941e34aad9b20b04425a236fbf480915fdeb8042b727f068ab03174d35ba2421f05d0d762124c95e458c238482b7dff7ae6e1dc31471912e0368b064ac3c922027207159d3565"
+      ],
+      "returns": "0x0510d8b66fbaa1234cac278506739c2f696f03a84408bfdc55402b14022c5371a3664305639a80e602ac96c2e621ded260d2e5380afd0a2696514a5a88824dc1a36f265fc2239d78c8591410376c068908e941e34aad9b20b04425a236fbf480915fdeb8042b727f068ab03174d35ba2421f05d0d762124c95e458c238482b7dff7ae6e1dc31471912e0368b064ac3c965359d1507720222",
+      "sources": [
+        [
+          101,
+          16,
+          16
+        ],
+        [
+          300,
+          0,
+          17
+        ]
+      ],
+      "after": {
+        "tip": 300,
+        "head": 0,
+        "tail": 0,
+        "live": []
+      }
+    },
+    {
+      "parent": 300,
+      "events": [],
+      "returns": "0x",
+      "sources": [],
+      "after": {
+        "tip": 301,
+        "head": 0,
+        "tail": 0,
+        "live": []
+      }
+    }
+  ]
+}

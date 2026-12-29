@@ -100,6 +100,51 @@ JSON 输出中的 `at` 指向首个差异字段，例如 `observed.blocks[0].wit
 日志完整性、调用者身份、采集来源以及 EVM、合约存储、余额和 gas 的真实性都在证明之外。
 详见[采集格式和复验边界](docs/electra.md#production-certificates)。
 
+## 重组后恢复队列
+
+两条分支都从槽位 3 取出相同的字节，但请求来源从区块 20 变成了区块 30。
+[错误索引器的实测记录](examples/fork-stale.json)按高度和槽位复用了缓存。
+所有系统调用返回值、准入日志和存活队列字节仍与[正确记录](examples/fork.json)相同。
+
+这条**有界 L5** 路径可分别检查 EIP-7251 合并队列和
+[EIP-7002 提款队列](examples/fork-withdrawal.json)。运行 `lake build` 后，
+离线复验只需 Python 标准库和 Lean。
+
+```sh
+d=$(mktemp -d)
+for name in fork fork-withdrawal; do
+  python3 -S scripts/fork.py "examples/$name.json" --write "$d/$name.lean"
+  python3 -S scripts/fork.py "examples/$name.json" --verify "$d/$name.lean"
+done
+for mode in --write --verify; do
+  status=0
+  python3 -S scripts/fork.py examples/fork-stale.json "$mode" "$d/Stale.lean" || status=$?
+  test "$status" -eq 1
+done
+```
+
+[库定理](Prague/Fork.lean)覆盖新旧两条历史的每个前缀。已出队项加上等待项按先入先出顺序
+恰好还原每一笔准入，块号、块内序号和队列槽位均对应。回退状态等于从头重建共同前缀，
+规范分支上没有任何废弃分支的来源。拒绝证明还将错误定位到替换分支第一个区块的第 1 号输出，
+给出实测来源 `[20,0,3]` 和期望来源 `[30,0,3]`，并在 Lean 中证明这份记录不满足恢复条件。
+
+`fork.py` 所有模式都调用 `lean --trust=0`，`--write` 需要全新路径。通过返回 0，已核验的业务拒绝返回 1，
+输入、证明或工具错误返回 2。篡改证明或在原文后追加一个换行，旧证书都会报
+`certificate mismatch`。检查器只编译自己重新生成的证明。
+
+模型从空队列开始，假设每块末尾执行一次系统调用，信任有序完整的准入日志、存储快照和分支选择。
+[本地采集器](tests/fork_capture.mjs)用 EthereumJS 建立检查点和回退，在另一个 EVM
+从头重放，并运行测试索引器。块号是本地标签。15 次分支执行共 91 个区块，已有的 `produce`
+检查器核对请求字节和剩余队列均一致，包括来源缓存错误的那次执行。
+详见[输入格式与边界](docs/fork.md)。
+
+```sh
+# 可选复采，使用 Node 24.15.0 和锁文件
+npm ci --ignore-scripts
+node tests/fork_capture.mjs "$(mktemp -d)/records"
+node tests/fork_capture.mjs --diff
+```
+
 ## Electra 主网的三类请求
 
 ```sh

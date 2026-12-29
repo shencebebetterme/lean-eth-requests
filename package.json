@@ -13,6 +13,6 @@
     "@lodestar/types": "2.1.1"
   },
   "scripts": {
-    "test": "python3 tests/deposit_diff.py && node tests/lodestar_diff.mjs && node tests/evm_diff.mjs"
+    "test": "python3 tests/deposit_diff.py && node tests/lodestar_diff.mjs && node tests/evm_diff.mjs && node tests/fork_capture.mjs --diff"
   }
 }

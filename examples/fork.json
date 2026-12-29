@@ -1,0 +1,270 @@
+{
+  "kind": "consolidation",
+  "common": [
+    {
+      "parent": 0,
+      "events": [
+        "0xa2e9eaaeead8146330b285a41f0f4fed48864b5dacc7c702241f46f369284e95e7bb7cac9c524729a26f35c62fbf61e52b0b9d4da72c93aec591a506f817735c9435466520c8d4fde5f6059999f6be1c43c0d3a094e8ab2c61213272083a1ef3cd8eb43b9329830a7837c59f286962720b6bc119",
+        "0xa2e9eaaeead8146330b285a41f0f4fed48864b5dacc7c702241f46f369284e95e7bb7cac9c524729a26f35c62fbf61e52b0b9d4da72c93aec591a506f817735c9435466520c8d4fde5f6059999f6be1c43c0d3a094e8ab2c61213272083a1ef3cd8eb43b9329830a7837c59f286962720b6bc119",
+        "0x085da4a01d92f44edab3562dad5427698cb59b5071e4d2a109185ec2bff218d582df2ee1e6d4c9779401b49f1455dfdf73ddb5b94e5687ec3286a4457b36c0f50ad3d0897c188712c34b0b2551eb93a520d8fc92584fa146604fe8e88f3b54efd0c61ffdf0859d8069bbecc9d92bba93830b1b28"
+      ],
+      "returns": "0xa2e9eaaeead8146330b285a41f0f4fed48864b5dacc7c702241f46f369284e95e7bb7cac9c524729a26f35c62fbf61e52b0b9d4da72c93aec591a506f817735c9435466520c8d4fde5f6059999f6be1c43c0d3a094e8ab2c61213272083a1ef3cd8eb43b9329830a7837c59f286962720b6bc119a2e9eaaeead8146330b285a41f0f4fed48864b5dacc7c702241f46f369284e95e7bb7cac9c524729a26f35c62fbf61e52b0b9d4da72c93aec591a506f817735c9435466520c8d4fde5f6059999f6be1c43c0d3a094e8ab2c61213272083a1ef3cd8eb43b9329830a7837c59f286962720b6bc119",
+      "sources": [
+        [
+          10,
+          0,
+          0
+        ],
+        [
+          10,
+          1,
+          1
+        ]
+      ],
+      "after": {
+        "tip": 10,
+        "head": 2,
+        "tail": 3,
+        "live": [
+          {
+            "entry": "0x085da4a01d92f44edab3562dad5427698cb59b5071e4d2a109185ec2bff218d582df2ee1e6d4c9779401b49f1455dfdf73ddb5b94e5687ec3286a4457b36c0f50ad3d0897c188712c34b0b2551eb93a520d8fc92584fa146604fe8e88f3b54efd0c61ffdf0859d8069bbecc9d92bba93830b1b28",
+            "source": [
+              10,
+              2,
+              2
+            ]
+          }
+        ]
+      }
+    }
+  ],
+  "abandoned": [
+    {
+      "parent": 10,
+      "events": [
+        "0x6fd15d91504cd33884b328b63b9a00e5d1e3eb433502dc40ee11769016bce1151d04e11531554bc685933377f9eb5edabbb0cc26f57f7c2a9e7ba485ff560e8e807159acd7673a27a2a011b009e1682efef025831cb597605f7d9e5e163c8aebd2fe8abf4ce2b7f55a4014f389ec12b4fbab7437",
+        "0xd54517828306b3232eb4f93fc9dfd86015123c36fa1fe6ded30a8e5e6c86ab55b82894497bd7cd147725b250de82dcd50482e4929ca970680b70a3c582755c27f710e3cf32b7ed3c81f5183cc1d73db8db084e75e11c8e7a5fab55d59d3dc0e6d537f581a83fd16a4bc53b1d3aae69d6734ccd46",
+        "0x3bb9d173b6c0930ed7b4cbc85725b0dc5a418c29be3cf07db803a62dc3507596534c477dc5594f6269b73129c3185acf4c54fbff43d364a67765a2040595a9c06dae6cf28e06a050604a1ec779cd1241b8207767a58384945ed90b4b243df7e2d86f6043059bebe03c4a6247eb70c1f7ecec2755"
+      ],
+      "returns": "0x085da4a01d92f44edab3562dad5427698cb59b5071e4d2a109185ec2bff218d582df2ee1e6d4c9779401b49f1455dfdf73ddb5b94e5687ec3286a4457b36c0f50ad3d0897c188712c34b0b2551eb93a520d8fc92584fa146604fe8e88f3b54efd0c61ffdf0859d8069bbecc9d92bba93830b1b286fd15d91504cd33884b328b63b9a00e5d1e3eb433502dc40ee11769016bce1151d04e11531554bc685933377f9eb5edabbb0cc26f57f7c2a9e7ba485ff560e8e807159acd7673a27a2a011b009e1682efef025831cb597605f7d9e5e163c8aebd2fe8abf4ce2b7f55a4014f389ec12b4fbab7437",
+      "sources": [
+        [
+          10,
+          2,
+          2
+        ],
+        [
+          20,
+          0,
+          3
+        ]
+      ],
+      "after": {
+        "tip": 20,
+        "head": 4,
+        "tail": 6,
+        "live": [
+          {
+            "entry": "0xd54517828306b3232eb4f93fc9dfd86015123c36fa1fe6ded30a8e5e6c86ab55b82894497bd7cd147725b250de82dcd50482e4929ca970680b70a3c582755c27f710e3cf32b7ed3c81f5183cc1d73db8db084e75e11c8e7a5fab55d59d3dc0e6d537f581a83fd16a4bc53b1d3aae69d6734ccd46",
+            "source": [
+              20,
+              1,
+              4
+            ]
+          },
+          {
+            "entry": "0x3bb9d173b6c0930ed7b4cbc85725b0dc5a418c29be3cf07db803a62dc3507596534c477dc5594f6269b73129c3185acf4c54fbff43d364a67765a2040595a9c06dae6cf28e06a050604a1ec779cd1241b8207767a58384945ed90b4b243df7e2d86f6043059bebe03c4a6247eb70c1f7ecec2755",
+            "source": [
+              20,
+              2,
+              5
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "parent": 20,
+      "events": [
+        "0xa12d8b64e97a73f881b59c51e56a89579e70dc1c8359fa1c9dfcbdfb1a1b3ed6ef71fab20fdad1b05a49b001a8aed8ca9426136beafc58e4e45aa14489b5f758e34cf616e95654653fa0245332c3e7ca9639a0596aea7aae5d07c1c1ab3e2ddedba7cb0561f805552dcf8a719b311918648c8064"
+      ],
+      "returns": "0xd54517828306b3232eb4f93fc9dfd86015123c36fa1fe6ded30a8e5e6c86ab55b82894497bd7cd147725b250de82dcd50482e4929ca970680b70a3c582755c27f710e3cf32b7ed3c81f5183cc1d73db8db084e75e11c8e7a5fab55d59d3dc0e6d537f581a83fd16a4bc53b1d3aae69d6734ccd463bb9d173b6c0930ed7b4cbc85725b0dc5a418c29be3cf07db803a62dc3507596534c477dc5594f6269b73129c3185acf4c54fbff43d364a67765a2040595a9c06dae6cf28e06a050604a1ec779cd1241b8207767a58384945ed90b4b243df7e2d86f6043059bebe03c4a6247eb70c1f7ecec2755",
+      "sources": [
+        [
+          20,
+          1,
+          4
+        ],
+        [
+          20,
+          2,
+          5
+        ]
+      ],
+      "after": {
+        "tip": 21,
+        "head": 6,
+        "tail": 7,
+        "live": [
+          {
+            "entry": "0xa12d8b64e97a73f881b59c51e56a89579e70dc1c8359fa1c9dfcbdfb1a1b3ed6ef71fab20fdad1b05a49b001a8aed8ca9426136beafc58e4e45aa14489b5f758e34cf616e95654653fa0245332c3e7ca9639a0596aea7aae5d07c1c1ab3e2ddedba7cb0561f805552dcf8a719b311918648c8064",
+            "source": [
+              21,
+              0,
+              6
+            ]
+          }
+        ]
+      }
+    }
+  ],
+  "restored": {
+    "tip": 10,
+    "head": 2,
+    "tail": 3,
+    "live": [
+      {
+        "entry": "0x085da4a01d92f44edab3562dad5427698cb59b5071e4d2a109185ec2bff218d582df2ee1e6d4c9779401b49f1455dfdf73ddb5b94e5687ec3286a4457b36c0f50ad3d0897c188712c34b0b2551eb93a520d8fc92584fa146604fe8e88f3b54efd0c61ffdf0859d8069bbecc9d92bba93830b1b28",
+        "source": [
+          10,
+          2,
+          2
+        ]
+      }
+    ]
+  },
+  "replacement": [
+    {
+      "parent": 10,
+      "events": [
+        "0x6fd15d91504cd33884b328b63b9a00e5d1e3eb433502dc40ee11769016bce1151d04e11531554bc685933377f9eb5edabbb0cc26f57f7c2a9e7ba485ff560e8e807159acd7673a27a2a011b009e1682efef025831cb597605f7d9e5e163c8aebd2fe8abf4ce2b7f55a4014f389ec12b4fbab7437",
+        "0x07a045551c3452e32bb56dda73b061d3e39f2d0e477605bb82f6d5c970e508168a95ace6595c53fe4cdb2fda8d4456c5dcf82ad891264c22504fa0830cd445f159ea803944a5077a1ef52adfeab8bc537351c94b2e5171c85c357837323f63dadde036c7bd551fca1e54b19b4cf37139dc2cd974",
+        "0x6d14ff464fef32ced5b63f6301f63a4f27cd7d010c930f5967efed97c7afd25625ba5f1aa3ded54c3e6daeb373dad4bf24ca4244384f4060bd449fc38ff4928acf88095ca0f5ba8ffd4a306aa2ae91dc5169f23df2b867e25c632eadb84099d6e018a18919b139400fd9d8c5fdb5c95b54cc3383"
+      ],
+      "returns": "0x085da4a01d92f44edab3562dad5427698cb59b5071e4d2a109185ec2bff218d582df2ee1e6d4c9779401b49f1455dfdf73ddb5b94e5687ec3286a4457b36c0f50ad3d0897c188712c34b0b2551eb93a520d8fc92584fa146604fe8e88f3b54efd0c61ffdf0859d8069bbecc9d92bba93830b1b286fd15d91504cd33884b328b63b9a00e5d1e3eb433502dc40ee11769016bce1151d04e11531554bc685933377f9eb5edabbb0cc26f57f7c2a9e7ba485ff560e8e807159acd7673a27a2a011b009e1682efef025831cb597605f7d9e5e163c8aebd2fe8abf4ce2b7f55a4014f389ec12b4fbab7437",
+      "sources": [
+        [
+          10,
+          2,
+          2
+        ],
+        [
+          30,
+          0,
+          3
+        ]
+      ],
+      "after": {
+        "tip": 30,
+        "head": 4,
+        "tail": 6,
+        "live": [
+          {
+            "entry": "0x07a045551c3452e32bb56dda73b061d3e39f2d0e477605bb82f6d5c970e508168a95ace6595c53fe4cdb2fda8d4456c5dcf82ad891264c22504fa0830cd445f159ea803944a5077a1ef52adfeab8bc537351c94b2e5171c85c357837323f63dadde036c7bd551fca1e54b19b4cf37139dc2cd974",
+            "source": [
+              30,
+              1,
+              4
+            ]
+          },
+          {
+            "entry": "0x6d14ff464fef32ced5b63f6301f63a4f27cd7d010c930f5967efed97c7afd25625ba5f1aa3ded54c3e6daeb373dad4bf24ca4244384f4060bd449fc38ff4928acf88095ca0f5ba8ffd4a306aa2ae91dc5169f23df2b867e25c632eadb84099d6e018a18919b139400fd9d8c5fdb5c95b54cc3383",
+            "source": [
+              30,
+              2,
+              5
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "parent": 30,
+      "events": [
+        "0xd388b93782a912b87fb610ec8f3b12ca6cfccdf4d0b019f84ce805661d799b97c0de124fed5f579a2fff2d8b587052ba6c9c59b0df79349f29399f031314e02345269380fb446da4dc9f36f65aa466662e811b2eb71f5dfc5b91e4243f40cfd1e3500c4c760e53b5005d00efad76207ccc6c8c92"
+      ],
+      "returns": "0x07a045551c3452e32bb56dda73b061d3e39f2d0e477605bb82f6d5c970e508168a95ace6595c53fe4cdb2fda8d4456c5dcf82ad891264c22504fa0830cd445f159ea803944a5077a1ef52adfeab8bc537351c94b2e5171c85c357837323f63dadde036c7bd551fca1e54b19b4cf37139dc2cd9746d14ff464fef32ced5b63f6301f63a4f27cd7d010c930f5967efed97c7afd25625ba5f1aa3ded54c3e6daeb373dad4bf24ca4244384f4060bd449fc38ff4928acf88095ca0f5ba8ffd4a306aa2ae91dc5169f23df2b867e25c632eadb84099d6e018a18919b139400fd9d8c5fdb5c95b54cc3383",
+      "sources": [
+        [
+          30,
+          1,
+          4
+        ],
+        [
+          30,
+          2,
+          5
+        ]
+      ],
+      "after": {
+        "tip": 31,
+        "head": 6,
+        "tail": 7,
+        "live": [
+          {
+            "entry": "0xd388b93782a912b87fb610ec8f3b12ca6cfccdf4d0b019f84ce805661d799b97c0de124fed5f579a2fff2d8b587052ba6c9c59b0df79349f29399f031314e02345269380fb446da4dc9f36f65aa466662e811b2eb71f5dfc5b91e4243f40cfd1e3500c4c760e53b5005d00efad76207ccc6c8c92",
+            "source": [
+              31,
+              0,
+              6
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "parent": 31,
+      "events": [],
+      "returns": "0xd388b93782a912b87fb610ec8f3b12ca6cfccdf4d0b019f84ce805661d799b97c0de124fed5f579a2fff2d8b587052ba6c9c59b0df79349f29399f031314e02345269380fb446da4dc9f36f65aa466662e811b2eb71f5dfc5b91e4243f40cfd1e3500c4c760e53b5005d00efad76207ccc6c8c92",
+      "sources": [
+        [
+          31,
+          0,
+          6
+        ]
+      ],
+      "after": {
+        "tip": 32,
+        "head": 0,
+        "tail": 0,
+        "live": []
+      }
+    },
+    {
+      "parent": 32,
+      "events": [
+        "0x3afc7328b563f2a329b7e1751d81eb46b02b1de795cd239731e11d34744365d75b02c58338e1d8e92191ac643d06d1b5b46e711d86a228dd962f9e4296332ebbbbc51da3579320b9baf43c82129a3bef0b9944207b8654165ac09a9ac64105cde689770ed26b6d2af1e227195e38789d440ce5a1",
+        "0xa0702c19e81dd18ed3b7b3feacc6c3c1f55a6eda5aea2e3616da3502ca0d2f17f62778b782635a3713232b3d229c4fb0fc4089892dcc1c1b02249d8219537b543263a6c6b2e3d3ce9949420dca8f1078e9b16d123fed4a3059ee51104d423cc9e8c1e1d02ec787a0e2674e430ff9d0bfbdad3fb0",
+        "0x06e4e60a1bd7b1787db884873a0c9c3d3989becd1e0738d4fbd34dd121d7f957924b2aeccce4dc8505b5aa150733cdaa4412a0f6d4f610596f199cc19d72c9eda80130e90d3286e3789e48998285e501c6c996040454404a591c0786d44272c5ebf94c928b24a215d3ec766dbfbb28e0354d98bf"
+      ],
+      "returns": "0x3afc7328b563f2a329b7e1751d81eb46b02b1de795cd239731e11d34744365d75b02c58338e1d8e92191ac643d06d1b5b46e711d86a228dd962f9e4296332ebbbbc51da3579320b9baf43c82129a3bef0b9944207b8654165ac09a9ac64105cde689770ed26b6d2af1e227195e38789d440ce5a1a0702c19e81dd18ed3b7b3feacc6c3c1f55a6eda5aea2e3616da3502ca0d2f17f62778b782635a3713232b3d229c4fb0fc4089892dcc1c1b02249d8219537b543263a6c6b2e3d3ce9949420dca8f1078e9b16d123fed4a3059ee51104d423cc9e8c1e1d02ec787a0e2674e430ff9d0bfbdad3fb0",
+      "sources": [
+        [
+          33,
+          0,
+          0
+        ],
+        [
+          33,
+          1,
+          1
+        ]
+      ],
+      "after": {
+        "tip": 33,
+        "head": 2,
+        "tail": 3,
+        "live": [
+          {
+            "entry": "0x06e4e60a1bd7b1787db884873a0c9c3d3989becd1e0738d4fbd34dd121d7f957924b2aeccce4dc8505b5aa150733cdaa4412a0f6d4f610596f199cc19d72c9eda80130e90d3286e3789e48998285e501c6c996040454404a591c0786d44272c5ebf94c928b24a215d3ec766dbfbb28e0354d98bf",
+            "source": [
+              33,
+              2,
+              2
+            ]
+          }
+        ]
+      }
+    }
+  ]
+}

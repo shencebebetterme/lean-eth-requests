@@ -11,3 +11,4 @@ python3 tests/test_certificates.py
 python3 tests/test_production.py
 python3 tests/test_electra.py
 python3 tests/test_queue.py
+python3 -S tests/test_fork.py

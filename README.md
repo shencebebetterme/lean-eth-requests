@@ -118,6 +118,59 @@ external assumptions. Use `npm test` to reproduce the deterministic local
 recordings with the pinned upstream implementations. Run
 `node tests/evm_diff.mjs --certify` to kernel-check the full EVM test corpus.
 
+## Recover a queue after a fork
+
+Both branches emit the same bytes from queue slot 3. The source changes
+from block 20 to block 30. The [faulty indexer run](examples/fork-stale.json)
+reuses a cache entry keyed by height and slot. All system returns, admission
+logs and live storage bytes still match the [correct run](examples/fork.json).
+
+This **bounded L5** path checks either the EIP-7251 consolidation queue or
+the [EIP-7002 withdrawal queue](examples/fork-withdrawal.json). Start with
+`lake build`. Only the Python standard library and Lean are needed offline.
+
+```sh
+d=$(mktemp -d)
+for name in fork fork-withdrawal; do
+  python3 -S scripts/fork.py "examples/$name.json" --write "$d/$name.lean"
+  python3 -S scripts/fork.py "examples/$name.json" --verify "$d/$name.lean"
+done
+for mode in --write --verify; do
+  status=0
+  python3 -S scripts/fork.py examples/fork-stale.json "$mode" "$d/Stale.lean" || status=$?
+  test "$status" -eq 1
+done
+```
+
+The [library theorem](Prague/Fork.lean) proves that every prefix of either
+branch accounts for every admission exactly once in FIFO order, with the
+right block, ordinal and queue slots. The restored state equals a fresh
+rebuild of the common prefix. The canonical history has no orphan source.
+The failure proof pins the mismatch to row 1 of the first replacement
+block and refutes recovery for this record. Its two source triples are
+`[20,0,3]` and `[30,0,3]`.
+
+All `fork.py` modes run Lean with `--trust=0`. Use a fresh path for `--write`.
+Exit 0 means acceptance, 1 a verified domain fault and 2 an input, proof
+or tool error. A changed proof or an
+additional newline on the original JSON gives `certificate mismatch`.
+The verifier compiles only its own regenerated source.
+
+The proof assumes complete ordered logs and storage snapshots, a trusted
+branch choice and one system call per block from an initially empty queue.
+The [local harness](tests/fork_capture.mjs) uses EthereumJS checkpoint and
+revert, a second EVM for a clean replay, and a test indexer. Block numbers
+here are local identifiers. In 15 fork runs the existing `produce` checker
+matched the request bytes and tails for all 91 blocks, including the stale
+index run. See the [format and limits](docs/fork.md).
+
+```sh
+# Optional reproduction with Node 24.15.0 and the lockfile
+npm ci --ignore-scripts
+node tests/fork_capture.mjs "$(mktemp -d)/records"
+node tests/fork_capture.mjs --diff
+```
+
 ## Mainnet typed requests
 
 [Record layouts, examples and proof map](docs/electra.md) cover EIP-6110,

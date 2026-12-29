@@ -109,3 +109,11 @@ run_cmd do
               throwError "unexpected axiom {dep} in {info.name}"
   if count == 0 then throwError "no theorems imported"
   logInfo m!"Checked dependencies of {count} theorems including generated declarations"
+
+#print axioms Prague.Electra.Fork.withdrawal_word
+#print axioms Prague.Electra.Fork.sound
+#print axioms Prague.Electra.Fork.History.wire
+#print axioms Prague.Electra.Fork.orphan_refutes
+#print axioms Prague.Electra.Fork.Recovered.resume
+#print axioms Prague.Electra.Fork.complete
+#print axioms Prague.Electra.Fork.reject_refutes
