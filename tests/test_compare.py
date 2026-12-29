@@ -31,6 +31,18 @@ def check(doc, valid=True, status=0):
 
 
 if __name__ == "__main__":
+    capture = json.loads(Path("examples/evm-electra.json").read_bytes())
+    assert check(capture)["codecs"] == ["lodestar"]
+    assert check(capture["executionRequests"])["mode"] == "array"
+    shorter = deepcopy(capture)
+    shorter["executionRequests"][1] = shorter["executionRequests"][1][:-2]
+    assert check(shorter, False)["observed"] == {
+        "valid": False, "reason": "InvalidElectraGroup", "index": 1}
+    with tempfile.TemporaryDirectory() as d:
+        repeated = Path(d) / "Repeated.json"
+        repeated.write_text('{"mode":"check","executionRequests":["0x01"],"executionRequests":[]}')
+        rejected = subprocess.run(["node", "scripts/compare.mjs", repeated], capture_output=True)
+        assert rejected.returncode == 2 and b"duplicate key" in rejected.stderr
     enc, prod, dec = fixtures()
     reports = [check(x) for x in (enc, prod, dec)]
     assert all(x["codecs"] == ["chainsafe-deposit-bigint"] for x in reports)

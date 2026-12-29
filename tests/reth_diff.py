@@ -64,7 +64,9 @@ verdicts = list(map(verdict, expected.splitlines()))
 if custom:
     print(json.dumps(verdicts))
 else:
-    for xs, result, want in zip(cases, run(cases), verdicts, strict=True):
+    actual = run(cases, strict=True)
+    assert actual == run(cases)
+    for xs, result, want in zip(cases, actual, verdicts, strict=True):
         del result["commitmentEntries"]
         assert result == want, (xs, result, want)
     print(f"Reth {REV[:10]} agrees on all {len(cases)} arrays including error labels and indices")

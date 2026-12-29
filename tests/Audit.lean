@@ -2,6 +2,8 @@ import Prague
 import Main
 import Lean
 
+#print axioms Prague.envelope_sound
+#print axioms Prague.Electra.payload_sound
 #print axioms Prague.check_iff
 #print axioms Prague.filtering_identity
 #print axioms Prague.canonical

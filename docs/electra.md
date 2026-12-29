@@ -179,7 +179,7 @@ npm test
   The test takes the three functions and their constants verbatim from the
   parsed Python source. Integer, byte, receipt and trie types are stand-ins.
   All 714 batches agree, including one mutation at every byte of the 576-byte
-  event and 326 rejections. Seven example commitments agree byte for byte.
+  event and 326 rejections. Eight example commitments agree byte for byte across six files.
 * [Lodestar comparison](../tests/lodestar_diff.mjs) uses both directions of
   [the Electra SSZ list codecs](https://www.npmjs.com/package/@lodestar/types/v/2.1.1).
   It checks 307 payloads with 12,545 records, including a full 8192/16/2 block.
@@ -199,7 +199,10 @@ npm test
   enqueues paid calls, and makes block-end system calls. The comparison
   uses actual events, returned bytes, original input records, and the
   queues across 13 simulated blocks. It covers 17 deposits, 105 accepted
-  queue calls and 18 malformed lengths.
+  queue calls and 18 malformed lengths. The [saved second block](../examples/evm-electra.json)
+  combines an execution-specs parse of actual EVM deposit logs with both system
+  returns. The test reproduces its exact bytes and checks the Lodestar encoding.
+  Use `node tests/evm_diff.mjs --capture` to write the recording to stdout.
 * The same harness runs five further histories with explicit initial storage
   ranging from the inhibitor through live excess 2048. In 21 blocks it checks
   111 admissions, 80 fee queries, 174 reverts, the admission counter before

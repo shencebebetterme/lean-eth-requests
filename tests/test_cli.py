@@ -18,11 +18,13 @@ def corpus():
             yield list(xs)
 
 
-def run(cases):
-    p = subprocess.run([BIN], input="".join(json.dumps(xs) + "\n" for xs in cases),
-                       capture_output=True, text=True, check=True)
+def run(cases, strict=False):
+    args = [BIN, "--strict"] if strict else [BIN]
+    p = subprocess.run(args, input="".join(json.dumps(xs) + "\n" for xs in cases),
+                       capture_output=True, text=True)
     results = list(map(json.loads, p.stdout.splitlines()))
     assert len(results) == len(cases)
+    assert p.returncode == int(strict and any(not x["valid"] for x in results)), p
     return results
 
 

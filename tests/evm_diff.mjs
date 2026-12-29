@@ -1,10 +1,14 @@
 // Execute the three upstream Prague runtimes with in-memory state. No RPC or signing.
 import assert from "node:assert/strict";
+import {execFileSync} from "node:child_process";
+import {readFileSync} from "node:fs";
 import {createAddressFromString as address} from "@ethereumjs/util";
 import {boot,deposit,depositor,observeQueues,queues as specs,record,system,transaction,word} from "./evm_driver.mjs";
 import {ssz} from "@lodestar/types";
 import {hex, lean, samples, serialize, deserialize, raw} from "./helpers.mjs";
 
+const capture = process.argv[2] === "--capture";
+const logResult = capture ? console.error : console.log;
 const bytes = samples(70027251);
 const queues = specs.map(q=>({...q,pending:[]}));
 const evm = await boot();
@@ -101,6 +105,20 @@ async function block(d, w, c) {
   assert.deepEqual(decoded, {valid:true, requests:payload});
   assert.deepEqual(deserialize(expected), payload);
   assert.deepEqual(serialize(payload), expected);
+  if (blocks === 1) {
+    // Keep one block from actual runtime outputs. The deposit entry comes
+    // from the EELS parser over EVM logs, the other two from system returns.
+    const [deposits] = JSON.parse(execFileSync("python3", ["tests/eels_bridge.py"], {
+      input:JSON.stringify({receipts:[input.logs]}),encoding:"utf8"
+    }));
+    assert.equal(deposits.length,1);
+    const entries = [...deposits,...expected.slice(1)];
+    assert.deepEqual(entries,expected);
+    assert.deepEqual(entries.map(x=>raw(x)[0]),[0,1,2]);
+    const fixture = JSON.stringify({mode:"electra",executionRequests:entries},null,2)+"\n";
+    if (capture) process.stdout.write(fixture);
+    else assert.equal(readFileSync("examples/evm-electra.json","utf8"),fixture);
+  }
   blocks++;
 }
 
@@ -109,7 +127,7 @@ for (const plan of [[0,0,0], [1,1,1], [3,16,2], [5,19,4], [2,36,7], [4,1,0],
   await block(...plan);
 }
 assert.ok(queues.every(q => !q.pending.length));
-console.log(`Prague EVM and Lean agree over ${blocks} blocks, ${index} deposits, ${accepted} queued calls and ${malformed.length} bad lengths`);
+logResult(`Prague EVM and Lean agree over ${blocks} blocks, ${index} deposits, ${accepted} queued calls and ${malformed.length} bad lengths`);
 
 const totals = {blocks:0, added:0, fee:0, revert:0};
 async function history(w, c, plan) {
@@ -143,4 +161,4 @@ await history("17", "255", [[2,1], [1,2], [20,5]]);
 await history("1024", "2048", [[2,1], [0,0], [3,2]]);
 await history("2048", "1024", [[2,1], [0,0], [3,2]]);
 assert.ok(Object.values(totals).every(n => n > 0));
-console.log("Prague EVM and Lean agree on fee histories", totals);
+logResult("Prague EVM and Lean agree on fee histories", totals);

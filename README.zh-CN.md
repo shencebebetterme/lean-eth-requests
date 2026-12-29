@@ -15,7 +15,7 @@ python3 tests/reth_diff.py
 展示过滤结果，不能用来悄悄修复输入。计算哈希的 Python 脚本只接受有效列表。
 
 直接传入 engine_newPayloadV4 的第四个参数。无文件参数时按行读 JSON。
-空数组合法，null 非法。程序正常给出判定时退出码为 0，解析错为 2。
+空数组合法，null 非法。默认给出判定时退出码为 0，解析错为 2。
 默认检查需要 Lean 4.35.0 和 Python 3.10+。差分测试另需 rustc 和网络，
 会核对固定版本的源码摘要，编译原始函数并比较 2,809 组输入的结果、错误名和第一个失败位置。
 
@@ -23,6 +23,41 @@ python3 tests/reth_diff.py
 [错误定位定理](Prague/Diagnostics.lean)把返回下标与合法前缀和第一个出错项联系起来。
 同一项优先报长度错误，整份列表的 RPC 错误优先于记录解码错误。
 JSON、十六进制解析、SHA-256 实现和 Reth 集成通过测试对照。
+
+## 离线证书和 CI
+
+```sh
+lake build
+d=$(mktemp -d)
+.lake/build/bin/requests --strict examples/valid.json
+.lake/build/bin/requests --certificate "$d/Requests.lean" examples/valid.json
+python3 scripts/verify.py examples/valid.json "$d/Requests.lean"
+.lake/build/bin/requests --certificate "$d/Evm.lean" examples/evm-electra.json
+python3 scripts/verify.py examples/evm-electra.json "$d/Evm.lean"
+.lake/build/bin/requests --strict examples/tag-only.json  # 预期退出 1
+```
+
+`--strict` 适用于六种输入，校验通过返回 0，语义拒绝返回 1，格式、调用或读写错误返回 2。
+省略文件名时逐行处理，返回最大的退出码。单个 `-` 从标准输入读取一份完整文档。
+[有深度限制的 JSON 解析器](Prague/Input.lean)拒绝重复键，包括嵌套对象内或转义后才相同的键。
+独立对照和承诺工具都会先用 Lean 检查原始文档，防止其他 JSON 解析器悄悄覆盖重复字段。
+
+**请求数组和 Electra 检查接口达到 L5。** `--certificate` 自动使用严格退出码，目标路径必须尚不存在。
+输入可为数组，或仅含 `mode`（`check` 或 `electra`）与 `executionRequests` 的对象。
+Lean 内核用 `decide +kernel` 计算诊断扫描器，再用[证据定理](Prague/Evidence.lean)推导结论。
+
+* `envelope_sound` 证明 Prague 数组各项都有数据，类型严格递增且唯一，过滤不改变模型中任意承诺函数的输入。
+* `Electra.payload_sound` 进一步证明主网记录存在唯一满足容量限制的载荷，解码器会返回该载荷，重新编码能恢复原始字节。
+
+[复核脚本](scripts/verify.py)读取一份原文快照，用 CLI 重新生成证书，同时在 Python 中独立构造只含固定语法、十六进制注释和数值字节的 Lean 证明。
+它还使用小端序结构体重解码并核对 CLI 输出。收到的文件只用于字节比较。
+脚本只将自己在私有临时目录重建的模板交给 Lean，并核对公理依赖。
+改动证书或只在有效原文后追加一个换行就会返回 1 并输出 `certificate_mismatch`。
+内核拒绝也返回 1，格式或读写错误返回 2。
+
+原文字节绑定由复核器执行。JSON、十六进制解析和输出比对位于内核之外。
+大输入可能超出内核资源限制，原生程序已有满容量往返测试。
+生产、编码、费用队列接口有 L4 差分证据。对其生成的请求数组签发证书只涵盖该数组本身，未涵盖产生该数组的整个过程。
 
 ## Electra 主网的三类请求
 
@@ -42,7 +77,7 @@ lake exe requests examples/encode.json
 | 01 · EIP-7002 | 76 | 16 | 将调用中的大端金额转成小端，并在前面加上调用者地址 |
 | 02 · EIP-7251 | 116 | 2 | 保留来源公钥、目标公钥顺序，并在前面加上调用者地址 |
 
-通用数组接口只检查结构，允许未知类型。严格模式按上表检查，省略空组。
+通用数组接口只检查结构，允许未知类型。Electra 模式按上表检查，省略空组。
 `remaining` 返回超过本块容量的队尾，下一块应把新调用接在队尾之后。
 Lean 证明严格校验通过当且仅当存在唯一的合规载荷，重编码逐字节还原。
 还证明了事件提取保序和跨块出队性质。当区块总处理能力足以覆盖
@@ -75,6 +110,10 @@ Python 脚本对所有输入模式先做 Lean 校验，再输出区块承诺。
 另一个适配器仅将该字段改为 ChainSafe 的 bigint 类型，已在全部 307 份载荷上
 交叉验证，并与 Lean 双向核对 702 个不同金额，包含 uint64 最大值。
 
+[本地 EVM 样例](examples/evm-electra.json)包含执行规范解析器从真实 EVM 存款日志得到的记录，以及两个队列合约的系统调用返回值。
+`npm test` 会复现其原始字节。也可以运行 `node tests/evm_diff.mjs --capture | cmp - examples/evm-electra.json`
+和 `node scripts/compare.mjs examples/evm-electra.json`。调用数据由固定种子生成，采用本地执行记录，未采集主网历史区块。
+
 ## 对照自定义区块
 
 ```sh
@@ -93,3 +132,5 @@ python3 tests/test_compare.py
 `scripts/check.sh` 使用 `leanchecker` 重放库和命令行模块。
 [依赖审计](tests/Audit.lean)遍历项目导入的全部定理，包括私有辅助证明和自动生成的引理。
 发现新增公理或依赖 `propext`、`Classical.choice`、`Quot.sound` 之外的公理时，检查失败。
+
+JSON 解析器改编自 Apache-2.0 项目 [lean-reorg](https://github.com/shencebebetterme/lean-reorg/blob/2f5661f8282d3b4d9f6d41a8546f05c4d616c14e/Reorg/Json.lean)。

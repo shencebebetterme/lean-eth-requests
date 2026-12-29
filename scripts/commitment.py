@@ -16,14 +16,16 @@ def digest(entries):
 
 
 def commitment(document):
-    # Keep the exact input stable between checking and hashing.
-    proc = subprocess.run([BINARY], input=json.dumps(document) + "\n",
-                          capture_output=True, text=True)
+    return from_bytes(json.dumps(document).encode("utf-8"))
+
+
+def from_bytes(raw):
+    # Check the exact original file before Python could collapse duplicate keys.
+    proc = subprocess.run([BINARY, "--strict", "-"], input=raw, capture_output=True)
     if proc.returncode:
-        raise ValueError(proc.stdout or proc.stderr)
+        raise ValueError((proc.stdout or proc.stderr).decode(errors="replace"))
     data = json.loads(proc.stdout)
-    if not data["valid"]:
-        raise ValueError(proc.stdout)
+    document = json.loads(raw.decode("utf-8"))
     if isinstance(document, list):
         return digest(data["commitmentEntries"])
     if document["mode"] in ("check", "electra"):
@@ -37,7 +39,7 @@ if __name__ == "__main__":
     if len(sys.argv) != 2:
         sys.exit("Usage: python3 scripts/commitment.py FILE.json")
     try:
-        result = commitment(json.loads(Path(sys.argv[1]).read_text()))
+        result = from_bytes(Path(sys.argv[1]).read_bytes())
     except (OSError, ValueError) as e:
         sys.exit(str(e).strip())
     print(result if isinstance(result, str) else json.dumps(result))

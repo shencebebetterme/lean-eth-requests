@@ -74,7 +74,7 @@ def corpus():
 
 def check_hash(compute):
     count = 0
-    for name in ["valid", "encode", "electra", "produce", "queues"]:
+    for name in ["valid", "encode", "electra", "evm-electra", "produce", "queues"]:
         path = Path("examples") / (name + ".json")
         doc = json.loads(path.read_text())
         actual = subprocess.check_output([sys.executable, "scripts/commitment.py", path],
@@ -86,7 +86,7 @@ def check_hash(compute):
             outputs = json.loads(actual)
         else:
             groups = [doc if isinstance(doc, list) else
-                      doc["executionRequests"] if name == "electra" else checked["executionRequests"]]
+                      doc["executionRequests"] if name in ("electra", "evm-electra") else checked["executionRequests"]]
             outputs = [actual]
         for group, value in zip(groups, outputs, strict=True):
             assert value == hx(compute(list(map(raw, group))))
@@ -110,4 +110,4 @@ if __name__ == "__main__":
     rejected = sum(not x["valid"] for x in expected)
     assert rejected == 326
     print(f"EELS {REV[:10]} agrees on {len(cases)} receipt batches including {rejected} rejections")
-    print(f"EELS agrees on {check_hash(compute)} commitments across all five example files")
+    print(f"EELS agrees on {check_hash(compute)} commitments across all six example files")
