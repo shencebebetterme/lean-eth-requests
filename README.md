@@ -1,16 +1,35 @@
 # Lean Ethereum Execution Requests
 
-[中文说明](README.zh-CN.md) · [LeanFactory](https://github.com/shencebebetterme/LeanFactory)
+Validate Prague execution requests at the Engine API boundary and trace queued requests back to their source blocks.
 
-Validate Ethereum execution requests at the Prague Engine API boundary and reconstruct the entries used for the block commitment. The Lean 4 models also check Electra request encoding, production and queue accounting against recorded EVM outputs.
+[简体中文](README.zh-CN.md) · [Queue replay](#recover-a-queue-after-a-fork) · [Engine API](#a-type-byte-without-a-payload) · [LeanFactory](https://github.com/shencebebetterme/LeanFactory)
 
-[Replay a proof](https://github.com/shencebebetterme/LeanFactory/blob/main/PROJECTS.md#lean-eth-requests)
+> **Queue slot 3 returned identical bytes on both branches. A stale cache attributed block 30’s request to discarded block 20.**
+
+In this EthereumJS replay, 20 and 30 label competing blocks at the same height. If your indexer caches queue entries by height and slot, check each returned request against the admission log on the selected branch before publishing its source.
+
+With [Lean 4.35.0](lean-toolchain) installed via Elan and Python 3.10+ (standard library only), run from the repository root. Both commands after the build check a proof offline.
+
+```sh
+lake build
+python3 -S scripts/fork.py examples/fork.json
+
+# Counterexample, expected exit 1
+python3 -S scripts/fork.py examples/fork-stale.json
+```
+
+| Consolidation queue | Source of the second output in block 30 | Exit | Result |
+| --- | --- | ---: | --- |
+| [Correct index](examples/fork.json) | `[30,0,3]` | 0 | 10 admissions, 9 emitted, 1 waiting |
+| [Stale cache](examples/fork-stale.json) | `[20,0,3]` | 1 | `error=returnSource`, `index=0`, `row=1` |
+
+The triple records the admitting block, the zero-based admission number within that block and the queue slot. **Only the block label differs between files.** Include block identity in the [cache key](tests/fork_capture.mjs#L53) to distinguish these requests.
+
+The [checker](Prague/Fork.lean#L134) compares the return bytes first, then their sources. The [failure proof](Prague/Fork.lean#L428) shows that the index still contains a request attributed to the discarded branch.
 
 ## A type byte without a payload
 
-Can the same execution request list be used for Prague and for the block
-commitment? A type byte on its own disappears from the hash input but makes
-the RPC argument invalid. This checker keeps both outcomes visible.
+Check the request list at the Prague Engine API boundary and reconstruct the entries used for the block commitment. A type byte on its own disappears from the hash input but makes the RPC argument invalid. The Lean models also check [Electra encoding, production and queue accounting](#certify-a-production-history) against recorded EVM outputs.
 
 ```sh
 lake build
@@ -120,14 +139,7 @@ recordings with the pinned upstream implementations. Run
 
 ## Recover a queue after a fork
 
-Both branches emit the same bytes from queue slot 3. The source changes
-from block 20 to block 30. The [faulty indexer run](examples/fork-stale.json)
-reuses a cache entry keyed by height and slot. All system returns, admission
-logs and live storage bytes still match the [correct run](examples/fork.json).
-
-This **bounded L5** path checks either the EIP-7251 consolidation queue or
-the [EIP-7002 withdrawal queue](examples/fork-withdrawal.json). Start with
-`lake build`. Only the Python standard library and Lean are needed offline.
+The two runs above have identical system returns, admission logs and live storage bytes. To keep the proofs, use the following commands after `lake build`. This **bounded L5** path covers both the EIP-7251 consolidation queue and the [EIP-7002 withdrawal queue](examples/fork-withdrawal.json).
 
 ```sh
 d=$(mktemp -d)
@@ -142,13 +154,9 @@ for mode in --write --verify; do
 done
 ```
 
-The [library theorem](Prague/Fork.lean) proves that every prefix of either
-branch accounts for every admission exactly once in FIFO order, with the
-right block, ordinal and queue slots. The restored state equals a fresh
-rebuild of the common prefix. The canonical history has no orphan source.
-The failure proof pins the mismatch to row 1 of the first replacement
-block and refutes recovery for this record. Its two source triples are
-`[20,0,3]` and `[30,0,3]`.
+For every prefix of either history, the [library theorem](Prague/Fork.lean#L357) shows that emitted requests followed by the live queue recover every admission exactly once in FIFO order, preserving the source block and ordinal. It also fixes the queue slots served by each block. The restored state equals a fresh rebuild of the common prefix, and the selected history excludes sources from discarded blocks.
+
+In `Stale.lean`, `ForkReplay.discrepancy` pinpoints the second output of the first replacement block. `ForkReplay.notRecovered` rules out recovery for this particular record.
 
 All `fork.py` modes run Lean with `--trust=0`. Use a fresh path for `--write`.
 Exit 0 means acceptance, 1 a verified domain fault and 2 an input, proof
@@ -215,6 +223,8 @@ Run `node scripts/compare.mjs examples/queues.json` to
 and compare the resulting requests, commitments and queue state.
 
 ## Proof checks
+
+[Replay a proof in LeanFactory](https://github.com/shencebebetterme/LeanFactory/blob/main/PROJECTS.md#lean-eth-requests)
 
 `scripts/check.sh` runs [the dependency audit](tests/Audit.lean) and replays
 the library and CLI modules with `leanchecker`. The audit checks every

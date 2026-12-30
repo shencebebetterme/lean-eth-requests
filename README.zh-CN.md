@@ -1,12 +1,35 @@
 # Lean Ethereum Execution Requests · 以太坊执行请求
 
-[English](README.md) · [规范与证明索引](README.md#evidence) · [LeanFactory](https://github.com/shencebebetterme/LeanFactory/blob/main/README.zh-CN.md)
+在 Engine API 边界核验 Prague 执行请求，追溯队列中的请求最初来自哪个区块。
 
-核验以太坊 Prague Engine API 接收的执行请求，并重建区块承诺使用的条目。Lean 4 模型还对照 EVM 实测输出，检查 Electra 请求编码、生成和队列账目。
+[English](README.md) · [队列重放](#重组后恢复队列) · [Engine API](#只有类型字节的请求) · [LeanFactory](https://github.com/shencebebetterme/LeanFactory/blob/main/README.zh-CN.md)
 
-[复验命令与证明](https://github.com/shencebebetterme/LeanFactory/blob/main/PROJECTS.md#lean-eth-requests)
+> **两条分支从队列槽位 3 取出的字节完全相同。旧缓存把区块 30 的请求记到了已废弃的区块 20。**
+
+这次 EthereumJS 重放用 20 和 30 标记同一高度的两个分叉区块。如果索引器按高度和槽位缓存请求来源，发布索引前应将每笔出队请求与选定分支的入队日志核对。
+
+用 Elan 安装 [Lean 4.35.0](lean-toolchain)，准备 Python 3.10 及以上版本。在仓库根目录运行，构建后的两条命令都会离线核验证明，只需 Python 标准库。
+
+```sh
+lake build
+python3 -S scripts/fork.py examples/fork.json
+
+# 反例，预期退出码 1
+python3 -S scripts/fork.py examples/fork-stale.json
+```
+
+| 合并队列 | 区块 30 第二笔输出的来源 | 退出码 | 结果 |
+| --- | --- | ---: | --- |
+| [正确索引](examples/fork.json) | `[30,0,3]` | 0 | 入队 10 笔，出队 9 笔，等待 1 笔 |
+| [复用旧缓存](examples/fork-stale.json) | `[20,0,3]` | 1 | `error=returnSource`、`index=0`、`row=1` |
+
+三个数依次是入队区块、块内从 0 开始的入队序号和槽位。**两份文件只差一个区块标签。** 把区块身份纳入[缓存键](tests/fork_capture.mjs#L53)就能区分这两笔请求。
+
+[检查器](Prague/Fork.lean#L134)先比对返回字节，再核对来源。[反例证明](Prague/Fork.lean#L428)确认索引里仍有一笔请求指向废弃分支。
 
 ## 只有类型字节的请求
+
+核验以太坊 Prague Engine API 接收的执行请求，并重建区块承诺使用的条目。Lean 还可对照 EVM 实测输出，检查 [Electra 请求编码、生成和队列账目](#核验生产历史)。
 
 ```sh
 lake build
@@ -102,13 +125,7 @@ JSON 输出中的 `at` 指向首个差异字段，例如 `observed.blocks[0].wit
 
 ## 重组后恢复队列
 
-两条分支都从槽位 3 取出相同的字节，但请求来源从区块 20 变成了区块 30。
-[错误索引器的实测记录](examples/fork-stale.json)按高度和槽位复用了缓存。
-所有系统调用返回值、准入日志和存活队列字节仍与[正确记录](examples/fork.json)相同。
-
-这条**有界 L5** 路径可分别检查 EIP-7251 合并队列和
-[EIP-7002 提款队列](examples/fork-withdrawal.json)。运行 `lake build` 后，
-离线复验只需 Python 标准库和 Lean。
+开头两份记录的系统调用返回值、准入日志和存活队列字节完全一致。要保存证明，可在 `lake build` 后执行以下命令。这条**有界 L5** 路径覆盖 EIP-7251 合并队列和 [EIP-7002 提款队列](examples/fork-withdrawal.json)。
 
 ```sh
 d=$(mktemp -d)
@@ -123,10 +140,9 @@ for mode in --write --verify; do
 done
 ```
 
-[库定理](Prague/Fork.lean)覆盖新旧两条历史的每个前缀。已出队项加上等待项按先入先出顺序
-恰好还原每一笔准入，块号、块内序号和队列槽位均对应。回退状态等于从头重建共同前缀，
-规范分支上没有任何废弃分支的来源。拒绝证明还将错误定位到替换分支第一个区块的第 1 号输出，
-给出实测来源 `[20,0,3]` 和期望来源 `[30,0,3]`，并在 Lean 中证明这份记录不满足恢复条件。
+[库定理](Prague/Fork.lean#L357)覆盖新旧两条历史的每个前缀。已出队项接上等待项，按先入先出顺序恰好还原每一笔准入，保留来源区块和块内序号。定理还确定了各块的出队槽位。回退状态等于从头重建共同前缀的结果，选定分支上没有来自废弃区块的请求。
+
+`Stale.lean` 中的 `ForkReplay.discrepancy` 将错误定位到替换分支第一个区块的第二笔输出，`ForkReplay.notRecovered` 则证明这份记录不满足恢复条件。
 
 `fork.py` 所有模式都调用 `lean --trust=0`，`--write` 需要全新路径。通过返回 0，已核验的业务拒绝返回 1，
 输入、证明或工具错误返回 2。篡改证明或在原文后追加一个换行，旧证书都会报
@@ -214,6 +230,8 @@ python3 tests/test_compare.py
 `codecs` 逐块标明使用原版 Lodestar 还是单字段 bigint 适配器。
 
 ## 证明检查
+
+[规范与证明索引](README.md#evidence) · [在 LeanFactory 复验证明](https://github.com/shencebebetterme/LeanFactory/blob/main/PROJECTS.md#lean-eth-requests)
 
 `scripts/check.sh` 使用 `leanchecker` 重放库和命令行模块。
 [依赖审计](tests/Audit.lean)遍历项目导入的全部定理，包括私有辅助证明和自动生成的引理。
